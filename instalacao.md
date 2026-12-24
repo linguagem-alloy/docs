@@ -4,20 +4,27 @@ Guia passo a passo, do zero até rodar seu primeiro programa. Tempo estimado: 5 
 
 ---
 
-## 0. O caminho mais curto: o executável
+## 0. O caminho mais curto: o instalador
 
-Se você só quer **usar** a linguagem, não precisa de Python nem de mais nada.
-Há um executável pronto por sistema:
+Se você só quer **usar** a linguagem, não precisa instalar nada antes — nem
+Python:
+
+```bash
+curl -fsSL https://alloy.estevamsouza.com.br/instalar.sh | sh
+```
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = 3072; irm https://alloy.estevamsouza.com.br/instalar.ps1 | iex
+```
+
+Sem um Python 3.10 ou mais novo na máquina, o instalador baixa um Python só
+para o Alloy (o *python-build-standalone*) para dentro de `~/.alloy`.
+Para atualizar depois: `alloy atualizar`.
+
+Há também um executável pronto, que dispensa até o Python portátil:
 
 ```bash
 curl -fsSL https://alloy.estevamsouza.com.br/instalar.sh | ALLOY_BINARIO=1 sh
-```
-
-Ele baixa, confere que o programa **roda de verdade**, e configura o `PATH`.
-No Windows:
-
-```powershell
-irm https://alloy.estevamsouza.com.br/instalar.ps1 | iex
 ```
 
 Ou pegue o arquivo à mão em
@@ -317,7 +324,7 @@ python3 exercicios/run_all.py
 python3 exercicios/run_all.py 03
 
 # Os 43 exemplos
-for f in examples/*.al; do alloy run "$f" > /dev/null || echo "FALHOU: $f"; done
+python3 exercicios/run_all.py      # inclui os 50 programas completos
 ```
 
 ---
