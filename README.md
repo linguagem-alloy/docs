@@ -7,14 +7,14 @@ descendente, AST tipada, analisador estático e interpretador próprios.
 
 | | |
 |---|---|
-| Versão | 1.0.0 |
+| Versão | 1.2.1 |
 | Extensão | `.al` |
 | Licença | MIT |
-| Site | <https://alloy-language.vercel.app> |
+| Site | <https://alloy.estevamsouza.com.br> |
 | Código | <https://github.com/estevam5s/alloy> |
 
 ```bash
-curl -fsSL https://alloy-language.vercel.app/instalar.sh | sh
+curl -fsSL https://alloy.estevamsouza.com.br/instalar.sh | sh
 alloy repl
 ```
 

@@ -187,7 +187,7 @@ ninguém procura.
 | `exercicios/22-web-kiln/` | 7 exercícios, cada um com `.md` explicativo |
 | `projetos/loja-web/` | um site completo: páginas, API, sessão, Excel — 29 testes |
 | `tests/test_kiln.py` | 49 testes do framework |
-| [alloy-language.vercel.app/docs/kiln](https://alloy-language.vercel.app/docs/kiln) | a documentação completa, com a referência das 46 funções |
+| [alloy.estevamsouza.com.br/docs/kiln](https://alloy.estevamsouza.com.br/docs/kiln) | a documentação completa, com a referência das 46 funções |
 
 ---
 

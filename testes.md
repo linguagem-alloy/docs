@@ -280,6 +280,6 @@ import. Começar por ele economiza o tempo dos testes.
 
 ## Veja também
 
-- [Instantâneos e isolamento](https://alloy-language.vercel.app/docs/tecnicas/instantaneos)
-- [Cobertura](https://alloy-language.vercel.app/docs/tecnicas/cobertura)
-- [Crucible](https://alloy-language.vercel.app/docs/tecnicas/testes)
+- [Instantâneos e isolamento](https://alloy.estevamsouza.com.br/docs/tecnicas/instantaneos)
+- [Cobertura](https://alloy.estevamsouza.com.br/docs/tecnicas/cobertura)
+- [Crucible](https://alloy.estevamsouza.com.br/docs/tecnicas/testes)

@@ -325,7 +325,7 @@ como `TEXT`, nunca como `REAL`.
 
 ## Veja também
 
-- [Exemplos completos](https://alloy-language.vercel.app/docs/tecnicas/banco-de-dados/crud) — livraria, biblioteca, comércio, estoque, PDV
-- [Relatórios e busca](https://alloy-language.vercel.app/docs/tecnicas/banco-de-dados/relatorios)
-- [Um painel sobre o banco](https://alloy-language.vercel.app/docs/vitrine/projeto)
-- `Arcane.Forge` — [/docs/banco-de-dados](https://alloy-language.vercel.app/docs/banco-de-dados)
+- [Exemplos completos](https://alloy.estevamsouza.com.br/docs/tecnicas/banco-de-dados/crud) — livraria, biblioteca, comércio, estoque, PDV
+- [Relatórios e busca](https://alloy.estevamsouza.com.br/docs/tecnicas/banco-de-dados/relatorios)
+- [Um painel sobre o banco](https://alloy.estevamsouza.com.br/docs/vitrine/projeto)
+- `Arcane.Forge` — [/docs/banco-de-dados](https://alloy.estevamsouza.com.br/docs/banco-de-dados)

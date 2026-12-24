@@ -10,14 +10,14 @@ Se você só quer **usar** a linguagem, não precisa de Python nem de mais nada.
 Há um executável pronto por sistema:
 
 ```bash
-curl -fsSL https://alloy-language.vercel.app/instalar.sh | ALLOY_BINARIO=1 sh
+curl -fsSL https://alloy.estevamsouza.com.br/instalar.sh | ALLOY_BINARIO=1 sh
 ```
 
 Ele baixa, confere que o programa **roda de verdade**, e configura o `PATH`.
 No Windows:
 
 ```powershell
-irm https://alloy-language.vercel.app/instalar.ps1 | iex
+irm https://alloy.estevamsouza.com.br/instalar.ps1 | iex
 ```
 
 Ou pegue o arquivo à mão em

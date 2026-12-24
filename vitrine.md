@@ -602,7 +602,7 @@ aplicação, com o proxy na frente, é a forma testada.
 ## Referência
 
 Os 113 símbolos, com assinatura extraída do código-fonte:
-<https://alloy-language.vercel.app/docs/vitrine/referencia>.
+<https://alloy.estevamsouza.com.br/docs/vitrine/referencia>.
 
 Um painel completo que roda e se testa sozinho está em
 `examples/vitrine_dashboard.al`; o exercício comentado, em

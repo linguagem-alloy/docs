@@ -747,7 +747,7 @@ Os nomes curtos, herdados das primeiras versões:
 
 E os **95 métodos mágicos** no estilo Python, em 16 grupos.
 Quando o blueprint declara os dois para a mesma operação, o `operator` vence.
-A lista completa está em [Métodos mágicos](https://alloy-language.vercel.app/docs/oop/magicos);
+A lista completa está em [Métodos mágicos](https://alloy.estevamsouza.com.br/docs/oop/magicos);
 os mais usados:
 
 | Método | Chamado por |
