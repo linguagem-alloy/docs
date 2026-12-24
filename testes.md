@@ -4,21 +4,21 @@ Três ferramentas, e a ordem é de dentro para fora.
 
 | Ferramenta | Para |
 |---|---|
-| `dataforge test` | descoberta simples: toda ação `test_` é um caso |
+| `alloy test` | descoberta simples: toda ação `test_` é um caso |
 | `Arcane.Crucible` | suítes, matchers, dublês, propriedade, instantâneo |
 | `--cobertura` | o que os testes **não** exercitaram |
 
 ---
 
-## `dataforge test`
+## `alloy test`
 
 ```bash
-dataforge test                   # descobre *_test.df e tests/
-dataforge test tests/ -v         # mostrando cada caso
-dataforge test --filter=soma     # só os que casam
-dataforge test --fail-fast       # para na primeira falha
-dataforge test --cobertura       # com o relatório de cobertura
-dataforge test --minimo=80       # reprova abaixo disso (saída 1)
+alloy test                   # descobre *_test.al e tests/
+alloy test tests/ -v         # mostrando cada caso
+alloy test --filter=soma     # só os que casam
+alloy test --fail-fast       # para na primeira falha
+alloy test --cobertura       # com o relatório de cobertura
+alloy test --minimo=80       # reprova abaixo disso (saída 1)
 ```
 
 Toda ação cujo nome começa com `test_` vira um caso. Um arquivo **sem**
@@ -28,7 +28,7 @@ dentro valem como verificações.
 Ganchos opcionais, chamados quando existem: `setup_all`, `teardown_all`,
 `setup`, `teardown`.
 
-```dataforge
+```alloy
 adopt Arcane.Test as T
 adopt ../src/conta as C
 
@@ -46,7 +46,7 @@ action test_saque_recusado():
         T.assert_contains(e.message, "insuficiente")
 ```
 
-`forge_modules/` fica **fora** da descoberta: os testes das suas
+`alloy_modules/` fica **fora** da descoberta: os testes das suas
 dependências não são os seus. Um projeto com 13 testes relatava 89, e a
 suíte ficava vermelha por falha de uma biblioteca que ninguém escreveu.
 
@@ -54,7 +54,7 @@ suíte ficava vermelha por falha de uma biblioteca que ninguém escreveu.
 
 ## Crucible
 
-```dataforge
+```alloy
 adopt Crucible
 
 crucible "a conta":
@@ -70,12 +70,12 @@ Crucible.run()
 ```
 
 ```bash
-dataforge crucible                 # roda as suítes
-dataforge crucible -v              # cada trial
-dataforge crucible --aleatorio     # embaralha a ordem
-dataforge crucible --matchers      # lista o que se pode cobrar
-dataforge crucible --formato=junit --saida=report.xml
-dataforge crucible --cobertura --minimo=80
+alloy crucible                 # roda as suítes
+alloy crucible -v              # cada trial
+alloy crucible --aleatorio     # embaralha a ordem
+alloy crucible --matchers      # lista o que se pode cobrar
+alloy crucible --formato=junit --saida=report.xml
+alloy crucible --cobertura --minimo=80
 ```
 
 ### O que o Crucible tem
@@ -97,7 +97,7 @@ dataforge crucible --cobertura --minimo=80
 
 ### Teste por propriedade
 
-```dataforge
+```alloy
 crucible "propriedades da lista":
     trial "inverter duas vezes devolve a original":
         Crucible.forall(Crucible.clusters(Crucible.integers(-100, 100)),
@@ -113,7 +113,7 @@ impossível de ler; o de dois diz qual é o bug.
 
 ## Instantâneo
 
-```dataforge
+```alloy
 crucible "o relatorio":
     trial "nao muda sem aviso":
         Crucible.snapshot("relatorio_mensal", gerar_relatorio())
@@ -129,7 +129,7 @@ versão: é no diff do commit que alguém confere se o novo esperado está
 certo.
 
 ```bash
-DF_ATUALIZAR_SNAPSHOT=1 dataforge crucible     # aceita a mudança
+AL_ATUALIZAR_SNAPSHOT=1 alloy crucible     # aceita a mudança
 ```
 
 Atualizar por padrão seria **pior que não ter instantâneo**: o teste
@@ -143,7 +143,7 @@ de usar instantâneo.
 
 ## Banco que se desfaz
 
-```dataforge
+```alloy
 crucible "cadastro":
     Crucible.before(lambda suite: Crucible.banco(db))
 
@@ -166,7 +166,7 @@ frágil: ela precisa saber a ordem das chaves estrangeiras.
 
 ## Teste instável
 
-```dataforge
+```alloy
 r := Crucible.flaky(lambda: Http.get(URL).json(), 3, 0.5)
 Crucible.expect(r["ok"]).to_be(yes)
 ```
@@ -180,14 +180,14 @@ precisa de três toda vez não é instável, **está quebrado**.
 ## Cobertura
 
 ```bash
-dataforge test --cobertura --linhas
+alloy test --cobertura --linhas
 ```
 
 ```
-  src/main.df         ░░░░░░░░░░░░░░░░░░░░   0.0%  0/94
+  src/main.al         ░░░░░░░░░░░░░░░░░░░░   0.0%  0/94
                       sem teste: montar_cli, mostrar, principal
                       linhas: 4-12, 18, 22-31
-  src/repositorio.df  ████████████████████ 100.0%  38/38
+  src/repositorio.al  ████████████████████ 100.0%  38/38
 
   total  35.6%  52 de 146 linhas executáveis
 ```
@@ -219,7 +219,7 @@ que `b` nunca tenha sido avaliado.
 Cobertura alta não é qualidade. Um teste que chama tudo e não verifica
 nada dá 100%:
 
-```dataforge
+```alloy
 action test_nao_verifica_nada():
     processar_pedido(pedido)      // coberto a 100%, zero garantido
 ```
@@ -231,7 +231,7 @@ quase tudo o que custa.
 
 ## Testar uma rota
 
-```dataforge
+```alloy
 r := Kiln.test(app, "GET", "/api/itens")
 assert r["status"] is 200
 assert len(r["body"]["itens"]) is 3
@@ -249,7 +249,7 @@ precisam de socket.
 
 ## Testar uma página
 
-```dataforge
+```alloy
 t := V.testar(painel)
 t.selecionar("Região", "Norte")
 t.clicar("Exportar")
@@ -265,14 +265,14 @@ que um teste sabe fazer. Sem navegador.
 ## No CI
 
 ```yaml
-- run: dataforge check . --strict
-- run: dataforge test --minimo=80
-- run: dataforge crucible --formato=junit --saida=report.xml
-- run: dataforge lint src/
-- run: dataforge fmt . --check
+- run: alloy check . --strict
+- run: alloy test --minimo=80
+- run: alloy crucible --formato=junit --saida=report.xml
+- run: alloy lint src/
+- run: alloy fmt . --check
 ```
 
-`dataforge check` acha o que não roda: nome errado, aridade errada,
+`alloy check` acha o que não roda: nome errado, aridade errada,
 campo inexistente, chamada entre arquivos que não existe, e ciclo de
 import. Começar por ele economiza o tempo dos testes.
 
@@ -280,6 +280,6 @@ import. Começar por ele economiza o tempo dos testes.
 
 ## Veja também
 
-- [Instantâneos e isolamento](https://dataforge-lang.vercel.app/docs/tecnicas/instantaneos)
-- [Cobertura](https://dataforge-lang.vercel.app/docs/tecnicas/cobertura)
-- [Crucible](https://dataforge-lang.vercel.app/docs/tecnicas/testes)
+- [Instantâneos e isolamento](https://alloy-language.vercel.app/docs/tecnicas/instantaneos)
+- [Cobertura](https://alloy-language.vercel.app/docs/tecnicas/cobertura)
+- [Crucible](https://alloy-language.vercel.app/docs/tecnicas/testes)

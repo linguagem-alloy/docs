@@ -1,4 +1,4 @@
-# Kiln — o framework web do DataForge
+# Kiln — o framework web do Alloy
 
 No forno (*kiln*) a peça ganha a forma final. Aqui a requisição entra crua e sai
 como resposta.
@@ -7,7 +7,7 @@ O Kiln não é um módulo como os outros: ele tem **sintaxe própria na linguage
 para que uma rota se leia como uma rota — e não como uma chamada de função com
 um `lambda` dentro.
 
-```dataforge
+```alloy
 adopt Kiln
 
 produtos := [{"id": 1, "nome": "Martelo", "preco": 89.9}]
@@ -70,13 +70,13 @@ de `:`, de `on` ou de `at`.
 `server` monta a aplicação. Quem acende o forno é `ignite`. A separação parece
 pedante até o primeiro teste:
 
-```dataforge
+```alloy
 r := Kiln.test(loja, "GET", "/produtos/2")   // sem abrir socket
 out r["status"], r["body"]["nome"]
 ```
 
 Testar uma rota fica tão barato quanto testar uma ação. Num projeto de verdade,
-o `app.df` monta e o `main.df` acende — senão um teste que importasse o `main`
+o `app.al` monta e o `main.al` acende — senão um teste que importasse o `main`
 subiria o servidor e nunca terminaria.
 
 Três formas de rodar:
@@ -95,7 +95,7 @@ Três formas de rodar:
 
 Seis nomes já existem: `req`, `params`, `query`, `body`, `headers` e `session`.
 
-```dataforge
+```alloy
 route POST "/itens/:id":
     out params["id"]              // do caminho — sempre existe
     out query["f"] ?? "padrao"    // da query — pode não vir
@@ -137,7 +137,7 @@ que roda tudo na mesma thread **não** pega isso.
 Medido: seis pedidos simultâneos numa rota que lê, espera e escreve entregaram
 **1 de 6**. O `check` avisa (`escrita-concorrente`), e a saída é uma linha:
 
-```dataforge
+```alloy
 adopt Arcane.Concurrent as Conc
 
 visitas := Conc.contador()          // em vez de  visitas := {"n": 0}
@@ -187,7 +187,7 @@ ninguém procura.
 | `exercicios/22-web-kiln/` | 7 exercícios, cada um com `.md` explicativo |
 | `projetos/loja-web/` | um site completo: páginas, API, sessão, Excel — 29 testes |
 | `tests/test_kiln.py` | 49 testes do framework |
-| [dataforge-lang.vercel.app/docs/kiln](https://dataforge-lang.vercel.app/docs/kiln) | a documentação completa, com a referência das 46 funções |
+| [alloy-language.vercel.app/docs/kiln](https://alloy-language.vercel.app/docs/kiln) | a documentação completa, com a referência das 46 funções |
 
 ---
 

@@ -1,14 +1,14 @@
-# Tutorial DataForge — do zero ao primeiro sistema
+# Tutorial Alloy — do zero ao primeiro sistema
 
 Este tutorial ensina a linguagem inteira, na ordem em que ela é usada na prática.
-Cada trecho de código roda como está — copie, cole em um `.df` e execute com
-`dataforge run arquivo.df`.
+Cada trecho de código roda como está — copie, cole em um `.al` e execute com
+`alloy run arquivo.al`.
 
 Se ainda não instalou, veja [`INSTALACAO.md`](INSTALACAO.md).
 
 **Índice**
 
-1. [O que é DataForge](#1-o-que-é-dataforge)
+1. [O que é Alloy](#1-o-que-é-alloy)
 2. [Anatomia de um programa](#2-anatomia-de-um-programa)
 3. [Variáveis e tipos](#3-variáveis-e-tipos)
 4. [Operadores](#4-operadores)
@@ -31,9 +31,9 @@ Se ainda não instalou, veja [`INSTALACAO.md`](INSTALACAO.md).
 
 ---
 
-## 1. O que é DataForge
+## 1. O que é Alloy
 
-DataForge é uma linguagem interpretada, de tipagem dinâmica com anotações
+Alloy é uma linguagem interpretada, de tipagem dinâmica com anotações
 opcionais, escrita em Python. O que a distingue:
 
 - **Vocabulário próprio**: em vez de `if/for/class/try`, usa
@@ -49,7 +49,7 @@ opcionais, escrita em Python. O que a distingue:
 
 Se você já programa, esta é a ponte:
 
-| Conceito | Outras linguagens | DataForge |
+| Conceito | Outras linguagens | Alloy |
 |----------|-------------------|-----------|
 | atribuição | `x = 1` | `x := 1` |
 | constante | `const` / `final` | `steady` |
@@ -89,7 +89,7 @@ Se você já programa, esta é a ponte:
 
 ## 2. Anatomia de um programa
 
-```dataforge
+```alloy
 // Comentário de uma linha
 # Também funciona
 
@@ -117,8 +117,8 @@ out cumprimentar("mundo")
 
 ### Declaração
 
-```dataforge
-nome := "DataForge"        // cria ou atualiza
+```alloy
+nome := "Alloy"        // cria ou atualiza
 idade := 30
 altura := 1.75
 ativo := yes
@@ -129,7 +129,7 @@ O `:=` cria a variável se ela não existir e atualiza se existir.
 
 ### Constantes
 
-```dataforge
+```alloy
 steady PI := 3.14159
 steady LIMITE := 100
 
@@ -148,7 +148,7 @@ steady LIMITE := 100
 | Lista | `[1, 2, 3]` | `"Cluster"` |
 | Dicionário | `{"k": 1}` | `"Vault"` |
 
-```dataforge
+```alloy
 out typeof(42)          // Integer
 out typeof([1, 2])      // Cluster
 out typeof({"a": 1})    // Vault
@@ -158,7 +158,7 @@ out typeof({"a": 1})    // Vault
 
 Opcionais, mas **verificadas em tempo de execução**:
 
-```dataforge
+```alloy
 idade: Integer := 30
 nome: String := "Ana"
 notas: Cluster := [8, 9, 10]
@@ -173,7 +173,7 @@ aceito onde se espera `Float`.
 
 ### Conversão
 
-```dataforge
+```alloy
 out cast "42" as Integer      # 42
 out cast 3.9 as Integer       # 3   (trunca)
 out cast 42 as String         // "42"
@@ -182,7 +182,7 @@ out str(42), int("7"), float("2.5"), bool(1)
 
 ### Escopo
 
-```dataforge
+```alloy
 x := 10
 
 action le():
@@ -203,7 +203,7 @@ out le(), sombreia(), x    # 10 99 10
 
 ### Aritméticos
 
-```dataforge
+```alloy
 out 7 + 2      # 9
 out 7 - 2      # 5
 out 7 * 2      # 14
@@ -237,7 +237,7 @@ Da mais alta para a mais baixa:
     →  * / % ~/  →  + -  →  comparações  →  not  →  and  →  or  →  >>
 ```
 
-```dataforge
+```alloy
 out 2 + 3 * 4        # 14
 out 2 ** 3 ** 2      # 512    (associa à direita)
 out -2 ** 2          # -4     (o sinal aplica depois)
@@ -258,7 +258,7 @@ Cada operador tem duas grafias, equivalentes:
 
 **Comparações encadeadas** funcionam:
 
-```dataforge
+```alloy
 nota := 7.5
 out 0 <= nota <= 10           // yes
 out 1 smaller 5 smaller 10    // yes
@@ -266,7 +266,7 @@ out 1 smaller 5 smaller 10    // yes
 
 ### Lógicos
 
-```dataforge
+```alloy
 out yes and no      // no
 out yes or no       // yes
 out not yes         // no
@@ -276,7 +276,7 @@ out not yes         // no
 
 ### Atribuição composta
 
-```dataforge
+```alloy
 x := 10
 x += 5      # 15
 x -= 3      # 12
@@ -291,7 +291,7 @@ x %= 4      # 2.0
 
 ### given / orif / otherwise
 
-```dataforge
+```alloy
 action classificar(n):
     given n bigger 0:
         yield "positivo"
@@ -307,7 +307,7 @@ out classificar(0)     // zero
 
 ### match / point / default
 
-```dataforge
+```alloy
 action dia(n):
     match n:
         point 1:
@@ -329,7 +329,7 @@ out dia(9)     // outro
 
 ### Intervalo numérico
 
-```dataforge
+```alloy
 cycle i from 1 to 5:
     out i                 # 1 2 3 4 5   (o limite é inclusivo)
 
@@ -342,7 +342,7 @@ cycle i from 5 to 1 step -1:
 
 ### Sobre uma coleção
 
-```dataforge
+```alloy
 cycle fruta in ["maca", "uva"]:
     out fruta
 
@@ -356,7 +356,7 @@ cycle chave in precos.keys():
 
 ### Enquanto (while)
 
-```dataforge
+```alloy
 n := 1024
 divisoes := 0
 persist n bigger 1:
@@ -367,7 +367,7 @@ out divisoes      # 10
 
 ### Faça-enquanto (do-while)
 
-```dataforge
+```alloy
 i := 0
 perform:
     out "roda ao menos uma vez"
@@ -377,7 +377,7 @@ persist i smaller 3
 
 ### halt e skip
 
-```dataforge
+```alloy
 cycle i from 1 to 100:
     given i % 3 is 0:
         skip              // pula para a próxima iteração
@@ -392,7 +392,7 @@ cycle i from 1 to 100:
 
 ### Clusters (listas)
 
-```dataforge
+```alloy
 nums := [10, 20, 30, 40, 50]
 
 out nums[0]        # 10
@@ -404,7 +404,7 @@ nums[1] := 99      // atribuição por índice
 
 **Fatiamento** `[inicio:fim:passo]`:
 
-```dataforge
+```alloy
 l := [1, 2, 3, 4, 5]
 out l[1:3]      // [2, 3]
 out l[:2]       // [1, 2]
@@ -415,7 +415,7 @@ out l[::-1]     // [5, 4, 3, 2, 1]
 
 **Métodos** (assinaturas — `f` representa uma ação ou lambda):
 
-```dataforge
+```alloy
 l := [3, 1, 2]
 l.append(4)              // adiciona no fim
 l.insert(0, 0)           // insere na posição
@@ -438,7 +438,7 @@ l.frequencies()
 
 **Agregações globais:**
 
-```dataforge
+```alloy
 v := [120, 340, 90, 500]
 out sum(v), min(v), max(v), mean(v), median(v), stdev(v)
 out sorted(v), reversed(v), unique(v), flatten([[1],[2]])
@@ -446,7 +446,7 @@ out sorted(v), reversed(v), unique(v), flatten([[1],[2]])
 
 ### Vaults (dicionários)
 
-```dataforge
+```alloy
 pessoa := {"nome": "Ana", "idade": 30}
 
 out pessoa["nome"]     // acesso por chave
@@ -458,7 +458,7 @@ pessoa["idade"] := 31              // atualiza
 
 **Métodos:**
 
-```dataforge
+```alloy
 v := {"a": 1, "b": 2}
 v.keys()  v.values()  v.items()
 v.has("a")                 // yes
@@ -473,7 +473,7 @@ v.length()
 
 **Percorrendo:**
 
-```dataforge
+```alloy
 estoque := {"parafuso": 120, "porca": 80}
 cycle par in estoque.items():
     out par[0], "->", par[1]
@@ -483,13 +483,13 @@ cycle par in estoque.items():
 
 ## 8. Textos
 
-```dataforge
-s := "DataForge"
+```alloy
+s := "Alloy"
 
 out s.length()          # 9
 out s[0]                // D
 out s[0:4]              // Data
-out s.upper()           // DATAFORGE
+out s.upper()           // ALLOY
 out s.lower()  s.title()  s.capitalize()
 out s.trim()  s.strip()
 out s.contains("Forge")  s.startswith("Data")  s.endswith("ge")
@@ -505,14 +505,14 @@ out s.count("a")
 Concatenação com `+`. Números viram texto automaticamente quando um dos lados é
 texto:
 
-```dataforge
+```alloy
 out "total: " + str(42)
 out "x" + 1              // "x1"
 ```
 
 Juntar e separar:
 
-```dataforge
+```alloy
 campos := "a,b,c".split(",")     // ["a", "b", "c"]
 out ";".join(campos)             // "a;b;c"
 ```
@@ -523,7 +523,7 @@ out ";".join(campos)             // "a;b;c"
 
 ### Básico
 
-```dataforge
+```alloy
 action somar(a, b):
     yield a + b
 
@@ -534,7 +534,7 @@ out somar(2, 3)      # 5
 
 ### Parâmetros com padrão
 
-```dataforge
+```alloy
 action criar(nome, papel := "leitor", ativo := yes):
     yield {"nome": nome, "papel": papel, "ativo": ativo}
 
@@ -544,7 +544,7 @@ out criar("Bruno", "admin")
 
 ### Argumentos nomeados
 
-```dataforge
+```alloy
 action retangulo(largura := 1, altura := 1):
     yield largura * altura
 
@@ -553,7 +553,7 @@ out retangulo(altura := 5, largura := 3)      # 15
 
 ### Parâmetros e retorno tipados
 
-```dataforge
+```alloy
 action media(nums: Cluster) -> Float:
     yield sum(nums) / len(nums)
 
@@ -565,7 +565,7 @@ out media([1, 2, 3])      # 2.0
 
 Chamar com argumentos a mais ou a menos dispara erro:
 
-```dataforge
+```alloy
 action f(a, b):
     yield a + b
 
@@ -575,7 +575,7 @@ action f(a, b):
 
 ### Recursão
 
-```dataforge
+```alloy
 action fatorial(n):
     given n smaller_eq 1:
         yield 1
@@ -589,7 +589,7 @@ da ação culpada na mensagem.
 
 ### Ações de alta ordem e closures
 
-```dataforge
+```alloy
 action fabrica_somador(n):
     action somador(x):
         yield x + n
@@ -604,7 +604,7 @@ out fabrica_somador(3)(4)      # 7   (chamada encadeada)
 
 Três grafias, todas equivalentes:
 
-```dataforge
+```alloy
 dobro := lambda x: x * 2
 soma := lambda a, b => a + b
 fixo := lambda: 42
@@ -615,7 +615,7 @@ out [1, 2, 3, 4].filter(lambda n: n % 2 is 0)
 
 ### Decoradores
 
-```dataforge
+```alloy
 action com_log(fn):
     action envolvida(x):
         out "  [log] chamada com", x
@@ -635,7 +635,7 @@ out triplo(5)
 
 Agenda um bloco para rodar quando a ação terminar — mesmo se ela sair por erro.
 
-```dataforge
+```alloy
 action com_recurso():
     defer:
         out "fechou"
@@ -654,7 +654,7 @@ out com_recurso()
 
 ### Construtor por parâmetros
 
-```dataforge
+```alloy
 blueprint Ponto(x, y):
     action distancia():
         yield sqrt(self.x ** 2 + self.y ** 2)
@@ -674,7 +674,7 @@ Os parâmetros do cabeçalho viram campos automaticamente. `toString` é usado p
 
 Para inicializar campos derivados:
 
-```dataforge
+```alloy
 blueprint Pedido:
     action setup(cliente):
         self.cliente := cliente
@@ -693,7 +693,7 @@ rodam (os parâmetros primeiro).
 
 ### Herança
 
-```dataforge
+```alloy
 blueprint Animal(nome):
     action falar():
         yield "..."
@@ -709,7 +709,7 @@ out (spawn Cachorro("Rex")).apresentar()     // Rex diz Au au
 
 ### root (super)
 
-```dataforge
+```alloy
 blueprint Base(nome):
     action descrever():
         yield "Base:" + self.nome
@@ -721,7 +721,7 @@ blueprint Derivada(nome) extends Base:
 
 ### Traits (interfaces)
 
-```dataforge
+```alloy
 trait Serializavel:
     action serializar()
 
@@ -734,7 +734,7 @@ Um blueprint pode compor vários traits: `with A, B`.
 
 ### Membros estáticos
 
-```dataforge
+```alloy
 blueprint Contador:
     static total := 0
     action inc():
@@ -749,7 +749,7 @@ out Contador.total      # 1
 
 Defina os métodos `add`, `sub`, `mul`, `div`, `mod`, `pow`, `floordiv`:
 
-```dataforge
+```alloy
 blueprint Vetor(x, y):
     action add(o):
         yield spawn Vetor(self.x + o.x, self.y + o.y)
@@ -764,7 +764,7 @@ out str(spawn Vetor(1, 2) * 3)                     // <3, 6>
 
 ### Introspecção
 
-```dataforge
+```alloy
 blueprint Animal(nome):
     action falar():
         yield "..."
@@ -786,7 +786,7 @@ out get_mro(p)            // ordem de resolução
 
 ### monitor / handle / ensure
 
-```dataforge
+```alloy
 monitor:
     x := 10 / 0
 handle e:
@@ -803,7 +803,7 @@ deixa o erro subir. Isso é intencional: silenciar erro é sempre explícito.
 
 ### handle tipado
 
-```dataforge
+```alloy
 monitor:
     x := 1 / 0
 handle RuntimeError as e:
@@ -815,7 +815,7 @@ Tipos: `RuntimeError`, `TypeError`, `NameError`, `IndexError`, `TriggerError`,
 
 ### trigger
 
-```dataforge
+```alloy
 action idade_valida(n):
     given n smaller 0:
         trigger "idade não pode ser negativa"
@@ -826,7 +826,7 @@ action idade_valida(n):
 
 Pré-condições que saem cedo:
 
-```dataforge
+```alloy
 action raiz(n):
     guard n bigger_eq 0 otherwise:
         out "entrada inválida"
@@ -841,7 +841,7 @@ action dividir(a, b):
 
 ### retry
 
-```dataforge
+```alloy
 tentativas := {"n": 0}
 retry 5:
     tentativas["n"] := tentativas["n"] + 1
@@ -856,7 +856,7 @@ handle e:
 
 Registra e repassa o erro para cima:
 
-```dataforge
+```alloy
 action camada_media():
     monitor:
         camada_baixa()
@@ -867,7 +867,7 @@ action camada_media():
 
 ### assert
 
-```dataforge
+```alloy
 action media(nums):
     assert len(nums) bigger 0, "a lista não pode ser vazia"
     yield sum(nums) / len(nums)
@@ -881,21 +881,21 @@ O operador `>>` encadeia transformações sobre uma coleção.
 
 ### sift — filtrar
 
-```dataforge
+```alloy
 nums := [1, 2, 3, 4, 5, 6]
 out nums >> sift n: n % 2 is 0       // [2, 4, 6]
 ```
 
 ### morph — transformar
 
-```dataforge
+```alloy
 nums := [1, 2, 3, 4, 5, 6]
 out nums >> morph n: n ** 2          // [1, 4, 9, 16, 25, 36]
 ```
 
 ### distill — reduzir
 
-```dataforge
+```alloy
 nums := [1, 2, 3, 4, 5, 6]
 out nums >> distill acc, v: acc + v 0        # 21
 //                          ^expressão   ^valor inicial
@@ -903,7 +903,7 @@ out nums >> distill acc, v: acc + v 0        # 21
 
 ### Encadeamento e múltiplas linhas
 
-```dataforge
+```alloy
 vendas := [120, 45, 300, 80, 500, 15, 250]
 
 total := vendas
@@ -916,7 +916,7 @@ Uma linha que começa com `>>` continua a expressão anterior.
 
 ### Ações nomeadas no pipeline
 
-```dataforge
+```alloy
 action eh_primo(n):
     given n smaller 2:
         yield no
@@ -934,7 +934,7 @@ out [1, 2, 3, 4, 5, 6, 7] >> sift eh_primo      // [2, 3, 5, 7]
 
 A mesma lógica, sem `>>`:
 
-```dataforge
+```alloy
 nums := [1, 2, 3, 4, 5, 6]
 out nums.filter(lambda n: n % 2 is 0).map(lambda n: n * 10)
 out nums.reduce(lambda a, b: a + b, 0)
@@ -946,7 +946,7 @@ out nums.reduce(lambda a, b: a + b, 0)
 
 ### Importar da biblioteca padrão
 
-```dataforge
+```alloy
 adopt Arcane.Math as Math
 adopt Arcane.Text as Text
 
@@ -958,7 +958,7 @@ Os nomes curtos também valem: `adopt Math as M`.
 
 Também dá para importar só o que você usa:
 
-```dataforge
+```alloy
 adopt Arcane.Math.{sqrt, factorial}         # forma compacta
 adopt {sqrt as raiz} from Arcane.Math       # com apelido
 
@@ -970,9 +970,9 @@ Importar um módulo inexistente — ou um símbolo que ele não exporta — disp
 
 ### Importar um arquivo local
 
-`geometria.df`:
+`geometria.al`:
 
-```dataforge
+```alloy
 steady PI := 3.14159
 
 action area_circulo(raio):
@@ -981,9 +981,9 @@ action area_circulo(raio):
 relay PI, area_circulo
 ```
 
-`main.df`, na mesma pasta:
+`main.al`, na mesma pasta:
 
-```dataforge
+```alloy
 adopt geometria as geo
 out geo.area_circulo(2)
 ```
@@ -1024,7 +1024,7 @@ Detalhes em [`BIBLIOTECA_PADRAO.md`](BIBLIOTECA_PADRAO.md).
 Uma ação marcada com `async` **começa a rodar assim que é chamada**, numa
 thread própria. A chamada não devolve o resultado: devolve a tarefa.
 
-```dataforge
+```alloy
 async action buscar(id):
     yield {"id": id, "nome": "Usuario " + str(id)}
 
@@ -1036,7 +1036,7 @@ Escrito assim, uma de cada vez, `async` não adianta nada — a única coisa
 que acontece é uma volta pela thread. O ganho aparece quando você chama
 **todas antes de aguardar qualquer uma**:
 
-```dataforge
+```alloy
 adopt Arcane.Time as T
 
 async action baixar(endereco):
@@ -1064,7 +1064,7 @@ levam o mesmo tempo que uma. Trabalho de CPU pede
 **Erros atravessam o `await`.** O `trigger` que aconteceu na outra thread
 é relevantado na linha do `await`, que é onde você pode fazer algo:
 
-```dataforge
+```alloy
 async action pode_falhar(deve):
     given deve:
         trigger "a busca falhou"
@@ -1082,7 +1082,7 @@ handle e:
 
 ### thread
 
-```dataforge
+```alloy
 resultados := []
 
 thread:
@@ -1095,7 +1095,7 @@ out len(resultados)
 
 ### channel
 
-```dataforge
+```alloy
 channel fila
 fila.send("a")
 fila.send("b")
@@ -1106,7 +1106,7 @@ out fila.receive()      // void   (canal vazio)
 
 ### parallel
 
-```dataforge
+```alloy
 parallel:
     out "tarefa A"
     out "tarefa B"
@@ -1115,7 +1115,7 @@ parallel:
 
 ### Streams reativos
 
-```dataforge
+```alloy
 s := stream([10, 20, 30, 40])
 observe valor in s:
     given valor bigger 35:
@@ -1131,7 +1131,7 @@ observe valor in s:
 
 Uma string prefixada por `$` interpreta `{…}` como expressão:
 
-```dataforge
+```alloy
 nome := "Ana"
 idade := 30
 
@@ -1147,7 +1147,7 @@ escapar nada.
 
 ### Expressão condicional (ternário)
 
-```dataforge
+```alloy
 n := 4
 rotulo := "par" given n % 2 is 0 otherwise "impar"
 out rotulo
@@ -1156,7 +1156,7 @@ out rotulo
 Lê-se: *"este valor, dado que a condição vale, senão o outro"*. Associa à direita,
 então encadeia:
 
-```dataforge
+```alloy
 n := 0
 x := "positivo" given n bigger 0 otherwise "zero" given n is 0 otherwise "negativo"
 out x
@@ -1164,7 +1164,7 @@ out x
 
 ### Coalescência e acesso seguro
 
-```dataforge
+```alloy
 config := void
 out config ?? "padrao"          # "padrao"
 out config?.porta ?? 8080       # 8080, sem estourar
@@ -1175,7 +1175,7 @@ passam direto.
 
 ### Pertinência
 
-```dataforge
+```alloy
 out 2 in [1, 2, 3]
 out "a" in "casa"
 out "chave" in {"chave": 1}
@@ -1188,7 +1188,7 @@ out 9 not in [1, 2, 3]
 
 ### Compreensões
 
-```dataforge
+```alloy
 nums := [1, 2, 3, 4, 5, 6]
 
 out [n * n cycle n in nums]                      # transforma
@@ -1202,7 +1202,7 @@ memorizar. A variável do `cycle` não vaza para fora.
 
 ### Spread
 
-```dataforge
+```alloy
 a := [1, 2]
 b := [3, 4]
 out [...a, ...b, 5]
@@ -1219,7 +1219,7 @@ out somar(...args)
 
 ### Desestruturação
 
-```dataforge
+```alloy
 a, b := [1, 2]
 primeiro, ...resto := [1, 2, 3, 4]
 inicio, ...meio, fim := [1, 2, 3, 4, 5]
@@ -1244,7 +1244,7 @@ Com colchetes casa **por posição**; com chaves, **por nome**.
 Um `record` é um agregado de dados nomeados e tipados — o equivalente a um
 `@dataclass(frozen=True)` do Python ou a um `record` do Java.
 
-```dataforge
+```alloy
 record Usuario:
     nome: String
     idade: Integer
@@ -1262,7 +1262,7 @@ Três características que o distinguem de um `blueprint`:
 
 **Igualdade estrutural** — mesmos valores, mesmo record:
 
-```dataforge
+```alloy
 record P:
     x: Integer
 p := P(1)
@@ -1271,7 +1271,7 @@ out P(1) is p                 # yes
 
 **Imutável** — atribuir a um campo é erro:
 
-```dataforge
+```alloy
 record P:
     x: Integer
 p := P(1)
@@ -1283,7 +1283,7 @@ handle e:
 
 **`with` produz uma cópia alterada**:
 
-```dataforge
+```alloy
 record Conta:
     titular: String
     saldo: Number
@@ -1297,7 +1297,7 @@ out c.saldo, c2.saldo         # 1000 1500
 
 Um conjunto fechado de valores nomeados:
 
-```dataforge
+```alloy
 enum Status:
     Rascunho
     Publicado
@@ -1329,9 +1329,9 @@ O ganho: um erro de digitação em `Status.Publicad` falha na hora, enquanto
 
 ## 18. Pattern matching
 
-O `match` do DataForge compara **estruturas**, não só valores.
+O `match` do Alloy compara **estruturas**, não só valores.
 
-```dataforge
+```alloy
 record Ponto:
     x: Integer
     y: Integer
@@ -1386,7 +1386,7 @@ cycle v in [0, 2, 500, 7, "abc", [1, 2], [1, 2, 3],
 
 ### Guardas com `when`
 
-```dataforge
+```alloy
 action faixa(n):
     match n:
         point Integer as v when v smaller 0:
@@ -1415,7 +1415,7 @@ Se a guarda falha, o `match` **continua** para o próximo `point`.
 
 Um `stream action` produz uma sequência sob demanda:
 
-```dataforge
+```alloy
 stream action contar(ate):
     cycle i from 1 to ate:
         emit i
@@ -1426,7 +1426,7 @@ out contar(1000).take(3)
 
 ### `emit` produz, `yield` retorna
 
-```dataforge
+```alloy
 action f():
     yield 1        # devolve 1 e ENCERRA
 
@@ -1441,7 +1441,7 @@ out f(), g().to_cluster()
 
 Como nada executa até alguém pedir, um laço infinito é legítimo:
 
-```dataforge
+```alloy
 stream action fibonacci():
     a := 0
     b := 1
@@ -1469,7 +1469,7 @@ out fibonacci().take(10)
 
 Um generator pode consumir outro, e a cadeia continua preguiçosa:
 
-```dataforge
+```alloy
 stream action naturais():
     n := 1
     persist yes:
@@ -1495,7 +1495,7 @@ a memória usada não depende do tamanho da fonte.
 
 Um inventário que usa quase tudo:
 
-```dataforge
+```alloy
 adopt Arcane.Text as Text
 
 blueprint Produto(codigo, nome, preco, quantidade):

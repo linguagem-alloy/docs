@@ -1,9 +1,9 @@
-# Referência da linguagem DataForge
+# Referência da linguagem Alloy
 
 Documento normativo: gramática, palavras-chave, operadores, tipos e semântica.
 Para aprender a linguagem, comece pelo [`TUTORIAL.md`](TUTORIAL.md).
 
-Versão descrita: **DataForge 3.1**
+Versão descrita: **Alloy 3.1**
 
 ---
 
@@ -11,11 +11,11 @@ Versão descrita: **DataForge 3.1**
 
 ### 1.1 Codificação e linhas
 
-Arquivos `.df` são UTF-8. O fim de linha encerra uma instrução; não existe `;`.
+Arquivos `.al` são UTF-8. O fim de linha encerra uma instrução; não existe `;`.
 
 ### 1.2 Comentários
 
-```dataforge
+```alloy
 // linha
 # linha
 /* bloco
@@ -28,8 +28,8 @@ chamada/índice/membro: ali ele é divisão inteira. `x // 2` divide;
 
 #### Silenciar uma regra do analisador
 
-```dataforge
-// df: permitir point-inalcancavel
+```alloy
+// al: permitir point-inalcancavel
 ```
 
 Silencia aquela regra na linha em que está e na de baixo — que é onde o
@@ -96,7 +96,7 @@ podem ser usadas como nome.
 `abstract`, `final`, `get`, `operator`, `private`, `protected`, `set` têm significado **apenas dentro do corpo de um blueprint**.
 Em qualquer outro lugar seguem sendo identificadores comuns:
 
-```dataforge
+```alloy
 final := 10                    // uma variável chamada 'final'
 action get(chave):             // uma ação chamada 'get'
     yield chave
@@ -117,7 +117,7 @@ o que vem em seguida confirma a intenção — `get nome(` é propriedade,
 **`server`** — são as palavras do [Kiln](KILN.md), o framework web. Fora
 dali continuam livres:
 
-```dataforge
+```alloy
 render := 42                   // uma variável chamada 'render'
 action route(x):               // uma ação chamada 'route'
     yield x + 1
@@ -186,7 +186,7 @@ Da mais alta para a mais baixa:
 
 Consequências:
 
-```dataforge
+```alloy
 out 2 ** 3 ** 2    # 512, e não 64
 out -2 ** 2        # -4, e não 4
 out 2 + 3 * 4      # 14
@@ -218,7 +218,7 @@ uma pergunta sem resposta, e a linguagem recusa respondê-la por você.
 
 As duas saídas, e a diferença entre elas é intenção:
 
-```dataforge
+```alloy
 nome := v["nome"] ?? void
 
 out "Olá, " + nome              // erro: Cannot add Void to text
@@ -239,7 +239,7 @@ As três operam como em Python, e as três surpreendem quem espera o
 comportamento de C ou de JavaScript. Nenhuma estava documentada, e as três
 dão resultado **errado em silêncio** para quem supôs o contrário.
 
-| Conta | DataForge | O que muita gente espera |
+| Conta | Alloy | O que muita gente espera |
 |---|---|---|
 | `-7 ~/ 2` | **-4** | -3 |
 | `7 ~/ -2` | **-4** | -3 |
@@ -267,7 +267,7 @@ Para dinheiro, nenhuma das três serve: use `Arcane.Decimal`, que arredonda
 meio-para-cima, não passa por flutuante nenhum, e **recusa** ser misturado
 com `Float` numa conta — para a garantia não se perder em silêncio.
 
-```dataforge
+```alloy
 adopt Arcane.Decimal as Dec
 
 out -7 ~/ 2                  # -4
@@ -286,7 +286,7 @@ out Dec.texto(Dec.arredondar(Dec.de("2.5"), 0))   # "3"
 3. o que vem depois começa como operando (dígito, `(`, `-`, `_` ou letra);
 4. o restante da linha não é prosa (duas palavras seguidas sem operador = prosa).
 
-```dataforge
+```alloy
 x := 7 // 2                     // divisão → 3
 x := 3  // marcar como caminho  // comentário
 ```
@@ -295,7 +295,7 @@ x := 3  // marcar como caminho  // comentário
 
 ### 2.6 Comparações encadeadas
 
-```dataforge
+```alloy
 nota := 7.5
 out 0 <= nota <= 10        // equivale a (0 <= nota) and (nota <= 10)
 out 1 smaller 5 smaller 10
@@ -307,7 +307,7 @@ O termo do meio é avaliado uma única vez.
 
 Depois de `:` vem o formato, com a mini-linguagem do `format`:
 
-```dataforge
+```alloy
 out $"{3.14159:.2f}"      // 3.14
 out $"[{"ab":<10}]"       // [ab        ]
 out $"{1234567:,}"        // 1,234,567
@@ -321,7 +321,7 @@ em seguida parecer formato.
 
 `is not` e `not in` são **um operador cada**, escritos com dois tokens:
 
-```dataforge
+```alloy
 out 5 is not 3         // yes — o mesmo que  5 isnt 3
 out 3 not in [1, 2]    // yes
 ```
@@ -332,7 +332,7 @@ isso o par é reconhecido junto, como em Python.
 
 Para negar de fato uma expressão depois de `is`, ponha parênteses:
 
-```dataforge
+```alloy
 out 5 is (not 3)       // no — 'not 3' é 'no', e 5 não é 'no'
 ```
 
@@ -342,7 +342,7 @@ out 5 is (not 3)       // no — 'not 3' é 'no', e 5 não é 'no'
 
 ### 3.1 Tipos internos
 
-| Nome DataForge | Representação | Literal |
+| Nome Alloy | Representação | Literal |
 |----------------|---------------|---------|
 | `Integer` | inteiro de precisão arbitrária | `42` |
 | `Float` | ponto flutuante 64 bits | `3.14` |
@@ -361,7 +361,7 @@ out 5 is (not 3)       // no — 'not 3' é 'no', e 5 não é 'no'
 
 Opcionais e **verificadas em tempo de execução**:
 
-```dataforge
+```alloy
 idade: Integer := 30                       // variável
 action f(n: Integer, s: String) -> Float:  // parâmetros e retorno
     yield n * 1.0
@@ -392,7 +392,7 @@ Regra de conveniência: **um `Integer` é aceito onde se espera `Float`**.
 Um tipo importado é nomeado como qualquer coisa importada — com o apelido do
 módulo na frente — e vale nas **quatro** posições:
 
-```dataforge
+```alloy
 adopt ./modelo as M
 
 action criar(id: Integer) -> M.Pedido:      // retorno
@@ -541,7 +541,7 @@ lambda "(" params-tipados ")" ( ":" | "=>" ) <expressão>
 
 Anotações de tipo em lambda exigem parênteses (sem eles, `:` inicia o corpo).
 
-```dataforge
+```alloy
 lambda x: x * 2
 lambda a, b => a + b
 lambda: 42
@@ -624,7 +624,7 @@ Quando `yield f(…)` é o retorno **inteiro** — não há nada depois dele —
 o quadro existe só para repassar o resultado. A linguagem reconhece isso
 e reusa **um** quadro:
 
-```dataforge
+```alloy
 action somar(n, acc):
     given n is 0:
         yield acc
@@ -645,7 +645,7 @@ uma ação que nunca devolve viraria um laço mudo, pior que o erro.
 
 Vale para qualquer travessia, e não pede que a chamada seja cauda:
 
-```dataforge
+```alloy
 action total(raiz):
     pilha := [raiz]
     soma := 0
@@ -676,7 +676,7 @@ Duas formas, que podem coexistir:
 
 **Parâmetros no cabeçalho** — viram campos automaticamente:
 
-```dataforge
+```alloy
 blueprint Ponto(x, y):
     action mostrar():
         yield self.x
@@ -684,7 +684,7 @@ blueprint Ponto(x, y):
 
 **Método `setup`** — para campos derivados:
 
-```dataforge
+```alloy
 blueprint Lista:
     action setup():
         self.itens := []
@@ -701,7 +701,7 @@ aplicado sobre a instância, então `spawn B().f()` constrói e depois chama —
 como se lê. Até a 1.0.0 ele consumia a cadeia inteira, e a mesma linha
 significava `spawn (B().f())`.
 
-```dataforge
+```alloy
 blueprint Caixa(n):
     action dobro():
         yield self.n * 2
@@ -747,7 +747,7 @@ Os nomes curtos, herdados das primeiras versões:
 
 E os **95 métodos mágicos** no estilo Python, em 16 grupos.
 Quando o blueprint declara os dois para a mesma operação, o `operator` vence.
-A lista completa está em [Métodos mágicos](https://dataforge-lang.vercel.app/docs/oop/magicos);
+A lista completa está em [Métodos mágicos](https://alloy-language.vercel.app/docs/oop/magicos);
 os mais usados:
 
 | Método | Chamado por |
@@ -757,7 +757,7 @@ os mais usados:
 | `__del__` | roda quando o objeto e descartado |
 | `__copy__` | copia rasa |
 | `__deepcopy__` | copia profunda |
-| `__clone__` | copia, no vocabulario do DataForge |
+| `__clone__` | copia, no vocabulario do Alloy |
 | `__str__` | o texto que 'out' imprime |
 | `__repr__` | o texto para quem depura |
 | `__format__` | formatacao com especificador |
@@ -806,7 +806,7 @@ Ver também `slots` (§7.6) e a MRO por linearização C3 (§7.7).
 `slots` declara **todos** os campos que a instância pode ter; qualquer outro é
 recusado na escrita e na leitura.
 
-```dataforge
+```alloy
 blueprint Ponto:
     slots x, y
 ```
@@ -853,7 +853,7 @@ monitor ":" bloco
 - **Vários `handle` são permitidos**, um por tipo. Vence o **primeiro que
   casar** — a ordem importa, como nos `point` de um `match`:
 
-```dataforge
+```alloy
 monitor:
     valor := vault[chave] / divisor
 handle KeyError:
@@ -866,7 +866,7 @@ handle Error as e:
 ```
 
   Um `handle` que captura tudo torna inalcançável todo `handle` abaixo dele;
-  `dataforge check` avisa.
+  `alloy check` avisa.
 
 ### 8.2 Objeto de erro
 
@@ -890,7 +890,7 @@ Ele se comporta como texto ao ser concatenado ou comparado com uma `String`.
 Embrulhar um erro é a norma — o `handle` pega o erro técnico e o
 `trigger` levanta o erro do domínio:
 
-```dataforge
+```alloy
 action carregar(caminho):
     monitor:
         v := {"nome": "Ana"}
@@ -907,12 +907,12 @@ Um `trigger` escrito **dentro de um `handle`** guarda o erro tratado em
 `.causa`, e o relatório desenha a cadeia inteira:
 
 ```
-erro[DF0701]: nao deu para carregar clientes.json
-  ┌─ app.df:6:9
+erro[AL0701]: nao deu para carregar clientes.json
+  ┌─ app.al:6:9
   …
   causado por:
-  erro[DF0602]: A chave "idade" não está neste vault.
-    ┌─ app.df:4:15
+  erro[AL0602]: A chave "idade" não está neste vault.
+    ┌─ app.al:4:15
     = nota: o vault tem 1 chave(s): "nome"
     = dica: use  valor ?? padrao  para um padrão
 ```
@@ -927,7 +927,7 @@ de presença funciona.
 interno** — a ordem em que se lê "quem chamou quem", e a mesma em que o
 stack trace desenha.
 
-```dataforge
+```alloy
 monitor:
     relatorio([])
 handle Error as e:
@@ -994,7 +994,7 @@ Tenta o bloco até `n` vezes. Se todas falharem, o handler roda com o último er
 | `morph` | `morph p: expressão` | `morph nome_da_ação` |
 | `distill` | `distill acc, v: expr [inicial]` | `distill nome inicial` |
 
-```dataforge
+```alloy
 dados := [50, 120, 300, 90]
 out dados
     >> sift v: v bigger 100
@@ -1008,7 +1008,7 @@ Sem valor inicial, `distill` usa o primeiro elemento como acumulador.
 
 O corpo do lambda liga **mais forte** que `>>`:
 
-```dataforge
+```alloy
 f := lambda => (xs >> morph x: x * 2)      // certo
 ```
 
@@ -1033,7 +1033,7 @@ relay <nome> {"," <nome>}
 Resolução, nesta ordem:
 1. módulo já carregado (cache);
 2. biblioteca padrão (`Arcane.*` e os nomes curtos);
-3. arquivo `<caminho>.df` ou `<caminho>/main.df` relativo ao diretório atual.
+3. arquivo `<caminho>.al` ou `<caminho>/main.al` relativo ao diretório atual.
 
 Não encontrando, dispara `ImportError_` listando os módulos disponíveis.
 
@@ -1045,7 +1045,7 @@ variáveis de nível superior do arquivo ficam acessíveis pelo alias.
 O `check` lê o outro arquivo — com lexer e parser, **sem executá-lo** — e
 cobra três coisas antes de rodar:
 
-```dataforge
+```alloy
 adopt ./pedido as P
 
 p := P.criar(1, "Ana")
@@ -1106,7 +1106,7 @@ Um falso alarme é pior que um silêncio.
 | um bloco inteiro | `mutex()` |
 | passar o valor adiante | `canal()`, ou o `channel` da linguagem |
 
-```dataforge
+```alloy
 adopt Arcane.Concurrent as Conc
 
 c := Conc.contador()
@@ -1124,7 +1124,7 @@ assert c.valor() is 4000      // fecha, sempre
 
 ---
 
-## 11.5 Recursos do DataForge 4.0
+## 11.5 Recursos do Alloy 4.0
 
 ### 11.5.1 Interpolação de strings
 
@@ -1179,7 +1179,7 @@ Funciona em `Cluster` (elemento), `Vault` (chave), `String` (subtexto), `Record`
 `remove` e `pop` valem para os dois, e o segundo argumento muda de sentido:
 num `Cluster` é o **valor**, num `Vault` é a **chave**.
 
-```dataforge
+```alloy
 v := {"a": 1, "b": 2}
 remove(v, "a")            // apaga NO LUGAR; devolve o vault
 assert v is {"b": 2}
@@ -1334,7 +1334,7 @@ seguinte.
 "relay" <nome> {"," <nome>}
 ```
 
-Resolução, nesta ordem: cache → biblioteca padrão → arquivo `.df` **relativo ao
+Resolução, nesta ordem: cache → biblioteca padrão → arquivo `.al` **relativo ao
 arquivo que importa**.
 
 `relay` controla o que sai: sem nenhum, o módulo exporta tudo do nível superior;
@@ -1577,5 +1577,5 @@ Disponíveis sem `adopt`. São 225 nomes, agrupados por tema:
 - Ordem: lexer (`lexer.py`) → parser recursivo descendente (`parser.py`) →
   interpretador (`interpreter.py`).
 - Escopos formam uma cadeia (`environment.py`); a busca sobe até o global.
-- Não há verificação estática antes da execução: `dataforge check` valida apenas
+- Não há verificação estática antes da execução: `alloy check` valida apenas
   a sintaxe.

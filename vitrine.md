@@ -3,7 +3,7 @@
 Na vitrine a peça pronta é exposta. O programa entra como um roteiro de
 cima para baixo e sai como uma página web.
 
-```dataforge
+```alloy
 adopt Arcane.Vitrine as V
 
 action painel():
@@ -37,7 +37,7 @@ aconteceu antes da linha de baixo.
 
 É por isso que um componente **devolve** o que quem escreve precisa:
 
-```dataforge
+```alloy
 given V.botao("Salvar"):
     salvar(V.entrada("Nome"))
     V.sucesso("Pronto.")
@@ -79,13 +79,13 @@ Todo componente faz duas coisas: põe um nó na árvore e devolve um valor.
 
 ### Texto
 
-```dataforge
+```alloy
 V.titulo("Vendas", icone := "📊")
 V.subtitulo("Primeiro semestre")
 V.cabecalho("Por região", nivel := 3)
 V.texto("Um parágrafo.")
 V.markdown("**negrito**, `código`, [link](/docs) e tabelas.")
-V.codigo("x := 10", linguagem := "dataforge")
+V.codigo("x := 10", linguagem := "alloy")
 V.divisor()
 V.espaco(24)
 ```
@@ -118,7 +118,7 @@ pagamento é o tipo de bug que ninguém perdoa.
 
 Sem formulário, **cada tecla digitada roda o programa inteiro**.
 
-```dataforge
+```alloy
 forma := V.formulario("cadastro")
 nome  := forma.entrada("Nome")
 email := forma.entrada("E-mail", tipo := "email")
@@ -134,7 +134,7 @@ O erro aparece **sob o campo**, e não num alerta no topo. Num formulário
 de doze campos, um alerta dizendo "há erros" obriga a pessoa a caçar qual
 deles.
 
-```dataforge
+```alloy
 adopt Arcane.Regex as Regex
 
 email := V.entrada("E-mail")
@@ -156,7 +156,7 @@ falhou", porque dizer "E-mail inválido" ali esconderia o bug real.
 
 Uma ação já é um componente:
 
-```dataforge
+```alloy
 action cartao_de_usuario(nome, email):
     caixa := V.cartao(nome)
     caixa.texto(email)
@@ -168,14 +168,14 @@ O registro por nome existe para quando o nome precisa atravessar
 módulos — um plugin que acrescenta componentes, um tema que substitui um
 deles sem que quem chama saiba:
 
-```dataforge
+```alloy
 V.componente("usuario", cartao_de_usuario)
 V.usar("usuario", "Ana", "ana@exemplo.br")
 ```
 
 ### Dados
 
-```dataforge
+```alloy
 V.tabela(linhas)        // estática
 V.frame(linhas)         // com busca e ordenação
 V.metrica("Receita", "R$ 850 mil", variacao := 18.0)
@@ -192,7 +192,7 @@ precisa saber o sinal: ela sobe em verde e desce em vermelho.
 
 ### Retorno ao usuário
 
-```dataforge
+```alloy
 V.sucesso("Salvo.")      V.erro("Falhou.")
 V.aviso("Cuidado.")      V.informacao("Dados de ontem.")
 V.progresso(0.62, "62%")  V.carregando("Consultando…")
@@ -205,11 +205,11 @@ V.exportar_csv(linhas)   V.exportar_json(dados)
 
 ## Layout
 
-A DataForge não tem bloco de contexto, e inventar uma palavra reservada
+A Alloy não tem bloco de contexto, e inventar uma palavra reservada
 para o layout de um módulo seria caro demais. A saída é o idioma que a
 linguagem já tem: **a área é um objeto, e os componentes são métodos**.
 
-```dataforge
+```alloy
 colunas := V.colunas(3)
 colunas[0].metrica("Vendas", "R$ 100K")
 colunas[1].metrica("Clientes", "2.500")
@@ -219,7 +219,7 @@ colunas[2].metrica("Pedidos", "8.400")
 Aninha sem indentação extra, e a área pode ser guardada numa variável e
 passada adiante — o que um `with` não permite.
 
-```dataforge
+```alloy
 V.colunas([2, 1])                      // pesos
 V.lateral()                            // a barra lateral
 V.abas(["Resumo", "Detalhe"])          // todas montadas, uma visível
@@ -250,7 +250,7 @@ Três lugares, e a diferença entre eles é quem enxerga:
 | `V.geral` | **todas** as sessões | o processo termina |
 | `V.cache` | todas, por argumento | o TTL vence ou é invalidado |
 
-```dataforge
+```alloy
 V.estado.padrao("contador", 0)
 given V.botao("Incrementar"):
     V.estado.somar("contador")
@@ -263,7 +263,7 @@ perderia.
 
 ### Cache
 
-```dataforge
+```alloy
 mark @V.cache
 action vendas(mes):
     yield Banco.consultar("SELECT … WHERE mes = ?", [mes])
@@ -295,7 +295,7 @@ escreveu é execução de código — num framework web, é a porta aberta.
 
 ## Gráficos
 
-```dataforge
+```alloy
 V.grafico_linha(dados, x := "mes", y := "receita")
 V.grafico_barras(dados, x := "mes", y := ["receita", "meta"])
 V.grafico_area(…)  V.grafico_dispersao(…)
@@ -308,7 +308,7 @@ eixo, e as numéricas viram as séries.
 
 A forma construída, quando há mais a dizer:
 
-```dataforge
+```alloy
 g := V.grafico("barras", vendas)
 g.eixo_x("mes")
 g.eixo_y(["receita", "meta"])
@@ -328,7 +328,7 @@ costuma rodar. SVG também imprime, escala e é legível por leitor de tela.
 
 ## Páginas e segurança
 
-```dataforge
+```alloy
 V.app("Painel")
 V.pagina("/", inicio, titulo := "Início", icone := "🏠")
 V.pagina("/vendas", vendas, titulo := "Vendas")
@@ -339,7 +339,7 @@ V.rodar(porta := 8501)
 `V.menu()` desenha o menu na barra lateral. `V.parametro("id")` lê tanto
 o parâmetro da rota quanto o da query.
 
-```dataforge
+```alloy
 V.navegar("/entrar")   // vai para outra página, e para aqui
 V.parar()              // acaba a página neste ponto, sem erro
 V.recarregar()         // roda de novo, jogando fora a árvore montada
@@ -347,7 +347,7 @@ V.recarregar()         // roda de novo, jogando fora a árvore montada
 
 ### Autenticação
 
-```dataforge
+```alloy
 action conferir(usuario, senha):
     linha := Banco.um("SELECT * FROM usuarios WHERE email = ?", [usuario])
     given linha is not void and Crypto.conferir_senha(senha, linha["hash"]):
@@ -410,7 +410,7 @@ contraste do seu tema, e o que você puser em `V.html`, que passa cru.
 
 ### Idioma
 
-```dataforge
+```alloy
 V.i18n.carregar("pt-BR", {"painel.titulo": "Painel", "ola": "Olá, {nome}"})
 V.i18n.carregar("en-US", {"painel.titulo": "Dashboard", "ola": "Hello, {nome}"})
 
@@ -435,7 +435,7 @@ qual falta.
 De lugar nenhum especial. A Vitrine desenha; quem lê os dados é o módulo
 que você já usaria num script.
 
-```dataforge
+```alloy
 adopt Arcane.Database as DB
 adopt Arcane.Analytics as An
 adopt Arcane.Cortex as ML
@@ -469,7 +469,7 @@ action painel():
 `V.montar()` devolve o app **Kiln** por baixo. O painel e a API vivem no
 mesmo processo, na mesma porta, lendo das mesmas ações em cache:
 
-```dataforge
+```alloy
 adopt Kiln
 
 kiln := V.montar()
@@ -495,7 +495,7 @@ Uma URL que não existe responde **404 de verdade**, e não um 200 com
 A árvore de componentes é um **dado**, e conferir um dado é o que um teste
 sabe fazer.
 
-```dataforge
+```alloy
 crucible "o painel":
     trial "o botão soma":
         t := V.testar(painel)
@@ -531,16 +531,16 @@ nova, com o sintoma de um contador que nunca passava de 1.
 ### A linha de comando
 
 ```bash
-dataforge vitrine new meupainel   # cria o projeto
-dataforge vitrine dev             # sobe recarregando ao salvar
-dataforge vitrine run             # sobe, sem recarregar
-dataforge vitrine doctor          # diz por que ela não sobe
+alloy vitrine new meupainel   # cria o projeto
+alloy vitrine dev             # sobe recarregando ao salvar
+alloy vitrine run             # sobe, sem recarregar
+alloy vitrine doctor          # diz por que ela não sobe
 
-dataforge vitrine dev --porta=8600 --host=0.0.0.0
+alloy vitrine dev --porta=8600 --host=0.0.0.0
 ```
 
-Sem argumento, ele procura `main.df`, `app.df`, `painel.df` e
-`src/main.df`, nessa ordem, e depois a entrada do `forge.toml`. A porta e
+Sem argumento, ele procura `main.al`, `app.al`, `painel.al` e
+`src/main.al`, nessa ordem, e depois a entrada do `alloy.toml`. A porta e
 o host da linha de comando **vencem** o que está escrito no arquivo.
 
 O `doctor` responde as perguntas de quem vê uma tela em branco, da causa
@@ -549,23 +549,23 @@ arquivo que sobe, ele compila, ele adota a Vitrine, ele chama `V.subir`,
 a porta está livre.
 
 Não há `build` nem `deploy`. Não existe etapa de build — sem bundler, sem
-transpilação, sem `node_modules`; o que roda é o próprio `.df`. E
+transpilação, sem `node_modules`; o que roda é o próprio `.al`. E
 `deploy` seria inventar uma opinião sobre Docker, systemd ou nuvem que o
 projeto não tem. Os dois comandos existem só para **explicar isso** a
 quem veio de outro framework.
 
 ### Programaticamente
 
-```dataforge
+```alloy
 V.subir(porta := 8501, recarregar := yes)   // hot reload
 porta := V.servir(0)                         // em segundo plano
 ```
 
-Com `recarregar := yes`, salvar um `.df` **reinicia o processo**.
+Com `recarregar := yes`, salvar um `.al` **reinicia o processo**.
 Reiniciar, e não recarregar o módulo: o estado de um módulo recarregado
 pela metade produz erros que não existem no código.
 
-```dataforge
+```alloy
 V.registrar("consulta lenta", "aviso", {"ms": 1840})
 V.logs(50, "erro")
 V.metricas()   // execuções, erros, média em ms, sessões, cache
@@ -575,7 +575,7 @@ V.saude()
 Duas rotas vêm prontas: `GET /__vitrine__/saude` e
 `GET /__vitrine__/metricas`.
 
-```dataforge
+```alloy
 V.antes(so_de_dia)                      // 'no' interrompe a página
 V.depois(anotar)                        // com o contexto montado
 V.tarefa(enviar_email, destinatario)    // thread, não espera
@@ -602,8 +602,8 @@ aplicação, com o proxy na frente, é a forma testada.
 ## Referência
 
 Os 113 símbolos, com assinatura extraída do código-fonte:
-<https://dataforge-lang.vercel.app/docs/vitrine/referencia>.
+<https://alloy-language.vercel.app/docs/vitrine/referencia>.
 
 Um painel completo que roda e se testa sozinho está em
-`examples/vitrine_dashboard.df`; o exercício comentado, em
+`examples/vitrine_dashboard.al`; o exercício comentado, em
 `exercicios/28-vitrine/`.

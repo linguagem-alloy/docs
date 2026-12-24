@@ -1,6 +1,6 @@
-# Documentação do DataForge
+# Documentação do Alloy
 
-**DataForge** é uma linguagem de programação interpretada, de propósito
+**Alloy** é uma linguagem de programação interpretada, de propósito
 geral, escrita em Python 3.10+ **sem dependências externas no runtime**.
 Não é um DSL nem um transpilador: tem lexer, parser recursivo
 descendente, AST tipada, analisador estático e interpretador próprios.
@@ -8,18 +8,18 @@ descendente, AST tipada, analisador estático e interpretador próprios.
 | | |
 |---|---|
 | Versão | 1.0.0 |
-| Extensão | `.df` |
+| Extensão | `.al` |
 | Licença | MIT |
-| Site | <https://dataforge-lang.vercel.app> |
-| Código | <https://github.com/estevam5s/DataForge> |
+| Site | <https://alloy-language.vercel.app> |
+| Código | <https://github.com/estevam5s/alloy> |
 
 ```bash
-curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | sh
-dataforge repl
+curl -fsSL https://alloy-language.vercel.app/instalar.sh | sh
+alloy repl
 ```
 
 > Os arquivos desta pasta são **espelhados** de `doc/` no
-> [repositório principal](https://github.com/estevam5s/DataForge)
+> [repositório principal](https://github.com/estevam5s/alloy)
 > por `scripts/sincronizar_docs_org.py`. Uma correção feita aqui
 > é perdida na próxima sincronização — mande o PR para lá.
 
@@ -45,7 +45,7 @@ dataforge repl
 
 ## A linguagem em trinta segundos
 
-```dataforge
+```alloy
 // atribuição, constante, tipo opcional, saída
 x := 10
 steady PI := 3.14159
@@ -122,7 +122,7 @@ out fib().take(8)
 
 ### Tabela de tradução
 
-| Conceito | DataForge |
+| Conceito | Alloy |
 |---|---|
 | `=` | `:=` |
 | `const` | `steady` |
@@ -174,23 +174,23 @@ qualquer biblioteca do Python — sem conversão: um `ndarray` continua um
 ## As ferramentas
 
 ```bash
-dataforge run arquivo.df          # executa
-dataforge check src/ --strict     # o que não vai rodar, antes de rodar
-dataforge test --cobertura        # testes, com o que falta cobrir
-dataforge crucible -v             # as suítes do Crucible
-dataforge fmt .                   # formata
-dataforge lint src/               # estilo e higiene
-dataforge repl                    # console
-dataforge new meuapp --modelo=api # 9 modelos, todos com testes
-dataforge vitrine dev             # sobe um painel, recarregando ao salvar
-dataforge debug arquivo.df        # breakpoint e passo a passo
-dataforge lsp                     # servidor de linguagem (VS Code)
-dataforge editor                  # instala a extensão
-dataforge add validador           # gerenciador de pacotes
-dataforge converter script.py     # Python → DataForge
+alloy run arquivo.al          # executa
+alloy check src/ --strict     # o que não vai rodar, antes de rodar
+alloy test --cobertura        # testes, com o que falta cobrir
+alloy crucible -v             # as suítes do Crucible
+alloy fmt .                   # formata
+alloy lint src/               # estilo e higiene
+alloy repl                    # console
+alloy new meuapp --modelo=api # 9 modelos, todos com testes
+alloy vitrine dev             # sobe um painel, recarregando ao salvar
+alloy debug arquivo.al        # breakpoint e passo a passo
+alloy lsp                     # servidor de linguagem (VS Code)
+alloy editor                  # instala a extensão
+alloy add validador           # gerenciador de pacotes
+alloy converter script.py     # Python → Alloy
 ```
 
-São 43 comandos. `dataforge help` lista todos; `dataforge help <cmd>`
+São 43 comandos. `alloy help` lista todos; `alloy help <cmd>`
 detalha um.
 
 ---

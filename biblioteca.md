@@ -1,9 +1,9 @@
-# Biblioteca padrão DataForge — módulos `Arcane.*`
+# Biblioteca padrão Alloy — módulos `Arcane.*`
 
 Referência gerada a partir das assinaturas reais do código
 (`python3 tools/gerar_doc_stdlib.py`). Todo módulo é carregado com `adopt`:
 
-```dataforge
+```alloy
 adopt Arcane.Math as Math
 out Math.sqrt(16)
 ```
@@ -53,7 +53,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 | [`Arcane.Rede`](#arcanerede) | `Rede` | 16 | TCP, UDP, DNS e TLS: conexão com prazo, leitura que insiste até completar, servidor de uma thread por conexão, datagrama, resolução de nome, porta livre, espera de porta abrir e a validade do certificado de um host. |
 | [`Arcane.Bench`](#arcanebench) | `Bench` | 7 | Medir, comparar e descobrir a classe de custo: tempo de uma ação, implementações lado a lado sem a ordem decidir quem ganha, e a curva medida em tamanhos crescentes dizendo qual O() descreve o que aconteceu. |
 | [`Arcane.Eventos`](#arcaneeventos) | `Eventos` | 8 | Publicar e assinar sem as duas partes se conhecerem: emissor com curinga, ouvinte de uma vez só, contexto por thread que atravessa as camadas, e fila de trabalho que roda em segundo plano. |
-| [`Arcane.Cli`](#arcanecli) | `Cli` | 12 | A linha de comando de um programa escrito em DataForge: opções tipadas com valor padrão e escolhas, argumentos posicionais, subcomandos, ajuda gerada da declaração, perguntas no terminal e console interativo. |
+| [`Arcane.Cli`](#arcanecli) | `Cli` | 12 | A linha de comando de um programa escrito em Alloy: opções tipadas com valor padrão e escolhas, argumentos posicionais, subcomandos, ajuda gerada da declaração, perguntas no terminal e console interativo. |
 | [`Arcane.Email`](#arcaneemail) | `Email` | 6 | Montar e enviar e-mail: texto e HTML juntos, anexos, cópia oculta que não vaza no cabeçalho, SMTP com TLS por padrão, prévia sem enviar e caixa de teste com o mesmo contrato. |
 | [`Arcane.Html`](#arcanehtml) | `Html` | 11 | Ler HTML de verdade: seletor CSS, texto que junta com espaço, links absolutos, tabela como dado, escapar contra XSS, limpar toda a marcação e podar deixando só as tags permitidas. |
 | [`Arcane.Lavra`](#arcanelavra) | `Lavra` | 42 | A consulta tipada: o cliente diz exatamente quais campos quer, numa consulta indentada, e recebe exatamente aqueles. O esquema nasce dos 'record' que já existem; traz resolvedores, contexto, trechos, variáveis, diretivas, contratos, uniões, introspecção, validação antes de executar, lote contra o N+1, paginação por cursor, limites de profundidade e custo, assinaturas por WebSocket e federação de vários serviços. |
@@ -68,7 +68,7 @@ Cada módulo tem um **nome curto** equivalente (`adopt Math as M` funciona igual
 
 ## Exemplos rápidos
 
-```dataforge
+```alloy
 adopt Arcane.Math as Math
 adopt Arcane.Text as Text
 adopt Arcane.Analytics as An
@@ -87,7 +87,7 @@ out An.correlation([1,2,3], [2,4,6])    // 1.0
 
 Matemática, álgebra linear e estatística básica.
 
-```dataforge
+```alloy
 adopt Arcane.Math as Math
 ```
 
@@ -180,7 +180,7 @@ adopt Arcane.Math as Math
 
 Manipulação de texto, formatação, tabelas e conversão de caixa.
 
-```dataforge
+```alloy
 adopt Arcane.Text as Text
 ```
 
@@ -255,7 +255,7 @@ adopt Arcane.Text as Text
 
 Análise de dados: estatística, regressão, clustering e gráficos ASCII.
 
-```dataforge
+```alloy
 adopt Arcane.Analytics as Analytics
 ```
 
@@ -336,7 +336,7 @@ adopt Arcane.Analytics as Analytics
 
 Utilitários funcionais: composição, lentes, Maybe/Either, transdutores.
 
-```dataforge
+```alloy
 adopt Arcane.Functional as Functional
 ```
 
@@ -408,7 +408,7 @@ adopt Arcane.Functional as Functional
 
 Banco de dados SQLite: tabelas, consultas, migrações e importação.
 
-```dataforge
+```alloy
 adopt Arcane.Database as Database
 ```
 
@@ -488,7 +488,7 @@ adopt Arcane.Database as Database
 
 Planilhas .xlsx: ler, gravar, fórmulas e conversão para CSV e frame.
 
-```dataforge
+```alloy
 adopt Arcane.Excel as Excel
 ```
 
@@ -533,7 +533,7 @@ adopt Arcane.Excel as Excel
 
 Metadados de decorador: ler @Nome em tempo de execução.
 
-```dataforge
+```alloy
 adopt Arcane.Meta as Meta
 ```
 
@@ -561,7 +561,7 @@ adopt Arcane.Meta as Meta
 
 Framework web: rotas, middleware, templates, sessão e arquivos estáticos.
 
-```dataforge
+```alloy
 adopt Kiln as Kiln
 ```
 
@@ -650,7 +650,7 @@ adopt Kiln as Kiln
 
 Asserções e organização de suítes de teste.
 
-```dataforge
+```alloy
 adopt Arcane.Test as Test
 ```
 
@@ -700,7 +700,7 @@ adopt Arcane.Test as Test
 
 Expressões regulares e validadores brasileiros (CPF, CNPJ, telefone).
 
-```dataforge
+```alloy
 adopt Arcane.Regex as Regex
 ```
 
@@ -753,7 +753,7 @@ adopt Arcane.Regex as Regex
 
 Arquivos, diretórios, JSON, CSV e shell.
 
-```dataforge
+```alloy
 adopt Arcane.IO as IO
 ```
 
@@ -799,7 +799,7 @@ adopt Arcane.IO as IO
 
 Servidor HTTP: rotas, middleware, JSON, arquivos estáticos.
 
-```dataforge
+```alloy
 adopt Arcane.Http as Http
 ```
 
@@ -808,7 +808,7 @@ adopt Arcane.Http as Http
 | Assinatura |
 |------------|
 | `cors(app)` |
-| `create(name='DataForge App')` |
+| `create(name='Alloy App')` |
 | `delete(app, path, handler)` |
 | `get(app, path, handler)` |
 | `html_response(html, status=200)` |
@@ -832,7 +832,7 @@ adopt Arcane.Http as Http
 
 Promessas, filas, agendamento e execução concorrente.
 
-```dataforge
+```alloy
 adopt Arcane.Async as Async
 ```
 
@@ -900,7 +900,7 @@ adopt Arcane.Async as Async
 
 DataFrames, séries e transformações tabulares.
 
-```dataforge
+```alloy
 adopt Arcane.Data as Data
 ```
 
@@ -929,7 +929,7 @@ adopt Arcane.Data as Data
 
 Cliente HTTP, URL encoding e JSON.
 
-```dataforge
+```alloy
 adopt Arcane.Web as Web
 ```
 
@@ -956,7 +956,7 @@ adopt Arcane.Web as Web
 
 Aprendizado de máquina: regressão, árvore, floresta, k-NN, Naive Bayes, k-médias e PCA.
 
-```dataforge
+```alloy
 adopt Arcane.Cortex as Cortex
 ```
 
@@ -997,7 +997,7 @@ adopt Arcane.Cortex as Cortex
 
 Datas, horas, durações e cronometragem.
 
-```dataforge
+```alloy
 adopt Arcane.Time as Time
 ```
 
@@ -1067,7 +1067,7 @@ adopt Arcane.Time as Time
 
 Sistema operacional, ambiente, disco e processo atual.
 
-```dataforge
+```alloy
 adopt Arcane.OS as OS
 ```
 
@@ -1126,7 +1126,7 @@ adopt Arcane.OS as OS
 
 Execução de processos externos, com stdout, stderr e código de saída.
 
-```dataforge
+```alloy
 adopt Arcane.Process as Process
 ```
 
@@ -1157,7 +1157,7 @@ adopt Arcane.Process as Process
 
 Registro estruturado de eventos, com níveis e destinos.
 
-```dataforge
+```alloy
 adopt Arcane.Logging as Logging
 ```
 
@@ -1187,7 +1187,7 @@ adopt Arcane.Logging as Logging
 
 Hashes, HMAC, senhas, codificações, aleatoriedade segura e cifragem de arquivo (ChaCha20-Poly1305). Assina e verifica JWT (HS256/384/512), com o algoritmo decidido por quem verifica e não pelo token.
 
-```dataforge
+```alloy
 adopt Arcane.Crypto as Crypto
 ```
 
@@ -1255,7 +1255,7 @@ adopt Arcane.Crypto as Crypto
 
 Estruturas de dados e algoritmos: pilha, fila, grafo, união-busca.
 
-```dataforge
+```alloy
 adopt Arcane.Collections as Collections
 ```
 
@@ -1334,7 +1334,7 @@ adopt Arcane.Collections as Collections
 
 JSON, CSV, INI, TOML, XML e conversões entre eles.
 
-```dataforge
+```alloy
 adopt Arcane.Serialization as Serialization
 ```
 
@@ -1376,7 +1376,7 @@ adopt Arcane.Serialization as Serialization
 
 Banco de dados: SQLite, Postgres, MySQL, Redis e MongoDB pela mesma interface.
 
-```dataforge
+```alloy
 adopt Arcane.Forge as Forge
 ```
 
@@ -1420,7 +1420,7 @@ adopt Arcane.Forge as Forge
 
 Framework de testes: suítes, matchers, fixtures, dublês e benchmark.
 
-```dataforge
+```alloy
 adopt Arcane.Crucible as Crucible
 ```
 
@@ -1486,7 +1486,7 @@ adopt Arcane.Crucible as Crucible
 
 Iteradores preguiçosos e composição de ações: janelas, combinatória, memoize.
 
-```dataforge
+```alloy
 adopt Arcane.Iter as Iter
 ```
 
@@ -1546,7 +1546,7 @@ adopt Arcane.Iter as Iter
 
 Cor de 24 bits no terminal, tabela, moldura, barra de progresso e árvore.
 
-```dataforge
+```alloy
 adopt Arcane.Color as Color
 ```
 
@@ -1628,7 +1628,7 @@ adopt Arcane.Color as Color
 
 Threads, processos, canal bloqueante, grupo de tarefas e prazo.
 
-```dataforge
+```alloy
 adopt Arcane.Concurrent as Concurrent
 ```
 
@@ -1671,7 +1671,7 @@ adopt Arcane.Concurrent as Concurrent
 
 Zip e tar: compactar, listar, conferir e extrair recusando Zip Slip e zip bomb. Comprime e descomprime VALORES em memória, em deflate cru ou em gzip, com a taxa medida.
 
-```dataforge
+```alloy
 adopt Arcane.Archive as Archive
 ```
 
@@ -1700,7 +1700,7 @@ adopt Arcane.Archive as Archive
 
 Orquestração de ETL/ELT: DAG, dependências, retry, incremental e relatório.
 
-```dataforge
+```alloy
 adopt Arcane.Pipeline as Pipeline
 ```
 
@@ -1727,7 +1727,7 @@ adopt Arcane.Pipeline as Pipeline
 
 Streaming: tópicos, partições, offsets, grupos de consumo e janelas de tempo.
 
-```dataforge
+```alloy
 adopt Arcane.Stream as Stream
 ```
 
@@ -1760,7 +1760,7 @@ adopt Arcane.Stream as Stream
 
 Observabilidade: métricas com percentil, tracing aninhado e linhagem de dados.
 
-```dataforge
+```alloy
 adopt Arcane.Observar as Observar
 ```
 
@@ -1795,7 +1795,7 @@ adopt Arcane.Observar as Observar
 
 Data Lake: Parquet nativo, partições Hive, camadas bronze/prata/ouro e compactação.
 
-```dataforge
+```alloy
 adopt Arcane.Lago as Lago
 ```
 
@@ -1829,7 +1829,7 @@ adopt Arcane.Lago as Lago
 
 Chamada entre serviços que não mente: cliente HTTP com prazo, retry com recuo e tremor, disjuntor de três estados, descoberta por nome e propagação automática do rastro do pedido.
 
-```dataforge
+```alloy
 adopt Arcane.Malha as Malha
 ```
 
@@ -1873,7 +1873,7 @@ adopt Arcane.Malha as Malha
 
 Endereços: ler um URL em partes, montar a partir delas, resolver caminho relativo como um navegador, trocar parâmetros preservando os outros, query string em vault (ou em cluster, quando a chave repete) e escape para caminho e para valor.
 
-```dataforge
+```alloy
 adopt Arcane.Url as Url
 ```
 
@@ -1903,7 +1903,7 @@ adopt Arcane.Url as Url
 
 Dados binários: empacotar e desempacotar campos com a ordem dos bytes declarada, um cursor que anda pelo bloco sem acertar índice à mão, janela que olha sem copiar, hexadecimal, base64, bits, despejo estilo hexdump e comparação em tempo fixo.
 
-```dataforge
+```alloy
 adopt Arcane.Bytes as Bytes
 ```
 
@@ -1944,7 +1944,7 @@ adopt Arcane.Bytes as Bytes
 
 TCP, UDP, DNS e TLS: conexão com prazo, leitura que insiste até completar, servidor de uma thread por conexão, datagrama, resolução de nome, porta livre, espera de porta abrir e a validade do certificado de um host.
 
-```dataforge
+```alloy
 adopt Arcane.Rede as Rede
 ```
 
@@ -1981,7 +1981,7 @@ adopt Arcane.Rede as Rede
 
 Medir, comparar e descobrir a classe de custo: tempo de uma ação, implementações lado a lado sem a ordem decidir quem ganha, e a curva medida em tamanhos crescentes dizendo qual O() descreve o que aconteceu.
 
-```dataforge
+```alloy
 adopt Arcane.Bench as Bench
 ```
 
@@ -2004,7 +2004,7 @@ adopt Arcane.Bench as Bench
 
 Publicar e assinar sem as duas partes se conhecerem: emissor com curinga, ouvinte de uma vez só, contexto por thread que atravessa as camadas, e fila de trabalho que roda em segundo plano.
 
-```dataforge
+```alloy
 adopt Arcane.Eventos as Eventos
 ```
 
@@ -2026,9 +2026,9 @@ adopt Arcane.Eventos as Eventos
 
 ## Arcane.Cli
 
-A linha de comando de um programa escrito em DataForge: opções tipadas com valor padrão e escolhas, argumentos posicionais, subcomandos, ajuda gerada da declaração, perguntas no terminal e console interativo.
+A linha de comando de um programa escrito em Alloy: opções tipadas com valor padrão e escolhas, argumentos posicionais, subcomandos, ajuda gerada da declaração, perguntas no terminal e console interativo.
 
-```dataforge
+```alloy
 adopt Arcane.Cli as Cli
 ```
 
@@ -2056,7 +2056,7 @@ adopt Arcane.Cli as Cli
 
 Montar e enviar e-mail: texto e HTML juntos, anexos, cópia oculta que não vaza no cabeçalho, SMTP com TLS por padrão, prévia sem enviar e caixa de teste com o mesmo contrato.
 
-```dataforge
+```alloy
 adopt Arcane.Email as Email
 ```
 
@@ -2078,7 +2078,7 @@ adopt Arcane.Email as Email
 
 Ler HTML de verdade: seletor CSS, texto que junta com espaço, links absolutos, tabela como dado, escapar contra XSS, limpar toda a marcação e podar deixando só as tags permitidas.
 
-```dataforge
+```alloy
 adopt Arcane.Html as Html
 ```
 
@@ -2105,7 +2105,7 @@ adopt Arcane.Html as Html
 
 A consulta tipada: o cliente diz exatamente quais campos quer, numa consulta indentada, e recebe exatamente aqueles. O esquema nasce dos 'record' que já existem; traz resolvedores, contexto, trechos, variáveis, diretivas, contratos, uniões, introspecção, validação antes de executar, lote contra o N+1, paginação por cursor, limites de profundidade e custo, assinaturas por WebSocket e federação de vários serviços.
 
-```dataforge
+```alloy
 adopt Arcane.Lavra as Lavra
 ```
 
@@ -2163,7 +2163,7 @@ adopt Arcane.Lavra as Lavra
 
 O framework de dashboards e aplicações de dados: você escreve um programa de cima para baixo e ele vira uma página web, com componentes, layout, gráficos em SVG, estado por sessão e cache — servido pelo Kiln.
 
-```dataforge
+```alloy
 adopt Arcane.Vitrine as Vitrine
 ```
 
@@ -2171,9 +2171,9 @@ adopt Arcane.Vitrine as Vitrine
 
 | Nome | Valor |
 |------|-------|
-| `estado` | `<dataforge.stdlib.vitrine.estado.Estado object at …` |
-| `geral` | `<dataforge.stdlib.vitrine.estado.Geral object at 0…` |
-| `i18n` | `<dataforge.stdlib.vitrine.extras.Traducao object a…` |
+| `estado` | `<alloy.stdlib.vitrine.estado.Estado object at …` |
+| `geral` | `<alloy.stdlib.vitrine.estado.Geral object at 0…` |
+| `i18n` | `<alloy.stdlib.vitrine.extras.Traducao object a…` |
 | `paleta` | `['#FED403', '#0F62FE', '#24A148', '#FA4D56', '#8A3…` |
 
 **Funções (109)**
@@ -2200,7 +2200,7 @@ adopt Arcane.Vitrine as Vitrine
 | `campo_validado(rotulo, regra, mensagem='', valor='', tipo='texto', dica='', chave=None)` |
 | `carregando(mensagem='Carregando…')` |
 | `cartao(titulo='', subtitulo='')` |
-| `codigo(conteudo, linguagem='dataforge')` |
+| `codigo(conteudo, linguagem='alloy')` |
 | `colunas(quantidade, larguras=None, espacamento='medio')` |
 | `componente(nome, acao=None)` |
 | `componentes()` |
@@ -2297,7 +2297,7 @@ adopt Arcane.Vitrine as Vitrine
 
 A API do Kiln vista de fora: OpenAPI, coleção do Insomnia e do Postman, curl e a tabela em Markdown — tudo derivado das rotas registradas.
 
-```dataforge
+```alloy
 adopt Arcane.API as API
 ```
 
@@ -2320,7 +2320,7 @@ adopt Arcane.API as API
 
 Número decimal exato, para quando 0,1 + 0,2 precisa dar 0,3 — dinheiro, imposto, e todo número que alguém confere na mão.
 
-```dataforge
+```alloy
 adopt Arcane.Decimal as Decimal
 ```
 
@@ -2352,7 +2352,7 @@ adopt Arcane.Decimal as Decimal
 
 A ponte para o Python: perguntar se um pacote existe, explorar o que ele oferece e converter o que ele devolve.
 
-```dataforge
+```alloy
 adopt Arcane.Ponte as Ponte
 ```
 
@@ -2380,7 +2380,7 @@ adopt Arcane.Ponte as Ponte
 
 Qualidade de dados: as seis dimensões, perfil, validação e limpeza.
 
-```dataforge
+```alloy
 adopt Arcane.Qualidade as Qualidade
 ```
 

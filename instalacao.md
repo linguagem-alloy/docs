@@ -1,4 +1,4 @@
-# Instalação e preparação do ambiente — DataForge
+# Instalação e preparação do ambiente — Alloy
 
 Guia passo a passo, do zero até rodar seu primeiro programa. Tempo estimado: 5 minutos.
 
@@ -10,18 +10,18 @@ Se você só quer **usar** a linguagem, não precisa de Python nem de mais nada.
 Há um executável pronto por sistema:
 
 ```bash
-curl -fsSL https://dataforge-lang.vercel.app/instalar.sh | DATAFORGE_BINARIO=1 sh
+curl -fsSL https://alloy-language.vercel.app/instalar.sh | ALLOY_BINARIO=1 sh
 ```
 
 Ele baixa, confere que o programa **roda de verdade**, e configura o `PATH`.
 No Windows:
 
 ```powershell
-irm https://dataforge-lang.vercel.app/instalar.ps1 | iex
+irm https://alloy-language.vercel.app/instalar.ps1 | iex
 ```
 
 Ou pegue o arquivo à mão em
-[releases](https://github.com/estevam5s/DataForge/releases) — há um para
+[releases](https://github.com/estevam5s/alloy/releases) — há um para
 Linux x64, macOS Intel, macOS Apple Silicon e Windows x64, com `SHA256SUMS.txt`
 ao lado para conferir.
 
@@ -29,7 +29,7 @@ ao lado para conferir.
 |---|---|---|
 | precisa de Python | **não** | 3.10+ |
 | download | ~12 MB comprimido, ~28 MB em disco | ~2 MB |
-| `dataforge run` de um "olá" | 80 ms | 67 ms |
+| `alloy run` de um "olá" | 80 ms | 67 ms |
 | extensão do VS Code com LSP | **vem junto** | precisa de `npm install` |
 | `pip install` de pacote Python | não | sim |
 | mexer no interpretador | não | sim |
@@ -53,7 +53,7 @@ linguagem.** O resto deste guia é o segundo caminho.
 | pip | qualquer recente | `python3 -m pip --version` |
 | git | opcional (para clonar) | `git --version` |
 
-DataForge é um interpretador escrito em Python puro. **Não há dependências
+Alloy é um interpretador escrito em Python puro. **Não há dependências
 externas obrigatórias** — nada de compilar, nada de baixar toolchain.
 
 > Nada disto vale para o executável da seção 0, que já traz o Python dentro.
@@ -86,13 +86,13 @@ python3 --version
 
 ---
 
-## 2. Obter o DataForge
+## 2. Obter o Alloy
 
 ### Opção A — clonar o repositório (recomendado para estudar/contribuir)
 
 ```bash
-git clone https://github.com/estevam5s/DataForge.git
-cd DataForge
+git clone https://github.com/estevam5s/alloy.git
+cd Alloy
 ```
 
 ### Opção B — baixar o ZIP
@@ -103,7 +103,7 @@ Baixe pelo botão **Code → Download ZIP** no GitHub, extraia e entre na pasta.
 
 ## 3. Criar um ambiente virtual
 
-O ambiente virtual isola o DataForge do Python do sistema. É opcional, mas evita
+O ambiente virtual isola o Alloy do Python do sistema. É opcional, mas evita
 conflitos.
 
 **macOS / Linux**
@@ -138,27 +138,27 @@ pip install .
 pip install -e ".[dev]"
 ```
 
-O modo editável faz suas alterações em `dataforge/*.py` valerem imediatamente,
+O modo editável faz suas alterações em `alloy/*.py` valerem imediatamente,
 sem reinstalar. O extra `[dev]` traz o `pytest`.
 
 ### Verificar
 
 ```bash
-dataforge version
+alloy version
 ```
 
 Saída esperada:
 
 ```
-DataForge v3.1.0
+Alloy v3.1.0
 Python 3.12.x ...
 ```
 
-Os dois comandos abaixo são equivalentes — `df` é o atalho:
+Os dois comandos abaixo são equivalentes — `al` é o atalho:
 
 ```bash
-dataforge run programa.df
-df run programa.df
+alloy run programa.al
+al run programa.al
 ```
 
 ### Rodar sem instalar
@@ -166,17 +166,17 @@ df run programa.df
 Dentro da pasta do projeto:
 
 ```bash
-python3 -m dataforge run programa.df
+python3 -m alloy run programa.al
 ```
 
 ---
 
 ## 5. Primeiro programa
 
-Crie `ola.df`:
+Crie `ola.al`:
 
-```dataforge
-// ola.df — primeiro programa em DataForge
+```alloy
+// ola.al — primeiro programa em Alloy
 
 nome := "mundo"
 out "Ola, " + nome + "!"
@@ -188,7 +188,7 @@ cycle i from 1 to 3:
 Execute:
 
 ```bash
-dataforge run ola.df
+alloy run ola.al
 ```
 
 ```
@@ -204,15 +204,15 @@ contando: 3
 
 | Comando | O que faz |
 |---------|-----------|
-| `dataforge run arquivo.df` | Executa um programa |
-| `dataforge arquivo.df` | Idem (a palavra `run` é opcional) |
-| `dataforge repl` | Abre o console interativo |
-| `dataforge check arquivo.df` | Analisa sem executar (aceita pasta: `dataforge check .`) |
-| `dataforge tokens arquivo.df` | Mostra o fluxo de tokens (lexer) |
-| `dataforge ast arquivo.df` | Mostra a árvore sintática (parser) |
-| `dataforge new` | Cria um projeto a partir de um template |
-| `dataforge version` | Mostra a versão |
-| `dataforge help` | Mostra a ajuda |
+| `alloy run arquivo.al` | Executa um programa |
+| `alloy arquivo.al` | Idem (a palavra `run` é opcional) |
+| `alloy repl` | Abre o console interativo |
+| `alloy check arquivo.al` | Analisa sem executar (aceita pasta: `alloy check .`) |
+| `alloy tokens arquivo.al` | Mostra o fluxo de tokens (lexer) |
+| `alloy ast arquivo.al` | Mostra a árvore sintática (parser) |
+| `alloy new` | Cria um projeto a partir de um template |
+| `alloy version` | Mostra a versão |
+| `alloy help` | Mostra a ajuda |
 
 ### Flags
 
@@ -223,8 +223,8 @@ contando: 3
 | `--no-color` | Desliga as cores ANSI (útil em CI e logs) |
 
 ```bash
-dataforge run ola.df --time
-dataforge run ola.df --debug
+alloy run ola.al --time
+alloy run ola.al --debug
 ```
 
 ---
@@ -232,7 +232,7 @@ dataforge run ola.df --debug
 ## 7. Console interativo (REPL)
 
 ```bash
-dataforge repl
+alloy repl
 ```
 
 ```
@@ -268,7 +268,7 @@ enviar uma linha em branco.
 ## 8. Criar um projeto pronto
 
 ```bash
-dataforge new
+alloy new
 ```
 
 Escolha um template pelo número e informe o nome. Os templates disponíveis:
@@ -286,7 +286,7 @@ Depois:
 
 ```bash
 cd nome-do-projeto
-dataforge run main.df
+alloy run main.al
 ```
 
 ---
@@ -296,11 +296,11 @@ dataforge run main.df
 A gramática TextMate está em `editor/vscode/`.
 
 ```bash
-mkdir -p ~/.vscode/extensions/dataforge
-cp -r editor/vscode/* ~/.vscode/extensions/dataforge/
+mkdir -p ~/.vscode/extensions/alloy
+cp -r editor/vscode/* ~/.vscode/extensions/alloy/
 ```
 
-Reinicie o VS Code. Arquivos `.df` passam a ter realce.
+Reinicie o VS Code. Arquivos `.al` passam a ter realce.
 
 ---
 
@@ -317,14 +317,14 @@ python3 exercicios/run_all.py
 python3 exercicios/run_all.py 03
 
 # Os 43 exemplos
-for f in examples/*.df; do dataforge run "$f" > /dev/null || echo "FALHOU: $f"; done
+for f in examples/*.al; do alloy run "$f" > /dev/null || echo "FALHOU: $f"; done
 ```
 
 ---
 
 ## 11. Problemas comuns
 
-### `command not found: dataforge`
+### `command not found: alloy`
 
 O ambiente virtual não está ativo, ou o `pip install` não rodou.
 
@@ -336,17 +336,17 @@ pip install .
 Alternativa que sempre funciona dentro da pasta do projeto:
 
 ```bash
-python3 -m dataforge run arquivo.df
+python3 -m alloy run arquivo.al
 ```
 
-### `No module named dataforge`
+### `No module named alloy`
 
 Você está fora da pasta do projeto e não instalou o pacote. Instale com
 `pip install .` ou volte para a raiz do repositório.
 
 ### `SyncError: Tab character detected`
 
-DataForge exige **espaços**, nunca tabs. No VS Code: abra a paleta de comandos →
+Alloy exige **espaços**, nunca tabs. No VS Code: abra a paleta de comandos →
 "Convert Indentation to Spaces".
 
 ### `SyncError: Indentation mismatch`
@@ -366,7 +366,7 @@ pip install --upgrade pip setuptools wheel
 ## 12. Desinstalar
 
 ```bash
-pip uninstall dataforge-lang
+pip uninstall alloy-language
 ```
 
 Se usou ambiente virtual, apagar a pasta `.venv` também resolve.

@@ -1,4 +1,4 @@
-# DataForge — análise técnica e o que falta
+# Alloy — análise técnica e o que falta
 
 Auditoria completa do repositório, feita rodando o código, não lendo apenas.
 Auditoria inicial em 2026-09-06 (3.0.0 → 3.1.0); segunda rodada em
@@ -34,10 +34,10 @@ Medido rodando, como o resto deste documento.
 | `interpreter.py` | 6.218 | métodos mágicos, MRO C3, ponte, cauda |
 | `typechecker.py` | 2.068 | membros entre arquivos, ciclos, supressão |
 | `compilador.py` | 587 | **novo** — a árvore vira fechamentos |
-| `depurador.py` | 390 | **novo** — `dataforge debug` |
+| `depurador.py` | 390 | **novo** — `alloy debug` |
 | `dap.py` | 792 | **novo** — o depurador no editor |
 | `cobertura.py` | 243 | **novo** — quais linhas os testes rodaram |
-| `superficie.py` | 461 | **novo** — o que um `.df` oferece |
+| `superficie.py` | 461 | **novo** — o que um `.al` oferece |
 | `resolucao.py` | 261 | **novo** — onde mora o módulo de um `adopt` |
 | `stdlib/` | 32.559 | 19 módulos novos, Kiln, Vitrine, Forge |
 
@@ -45,7 +45,7 @@ Medido rodando, como o resto deste documento.
 
 ## 1. Veredito: é uma linguagem de programação?
 
-**Sim, sem ressalva.** DataForge tem os cinco componentes que definem uma
+**Sim, sem ressalva.** Alloy tem os cinco componentes que definem uma
 implementação de linguagem, todos escritos do zero e todos funcionando:
 
 | Componente | Arquivo | Linhas | Estado |
@@ -68,7 +68,7 @@ implementação de linguagem, todos escritos do zero e todos funcionando:
 
 Não é um wrapper sobre `eval` do Python: cada construção tem seu nó de AST e sua
 regra de avaliação. A prova prática está em `exercicios/`, onde um dos exercícios
-é um **interpretador de notação polonesa reversa escrito em DataForge** — a
+é um **interpretador de notação polonesa reversa escrito em Alloy** — a
 linguagem é expressiva o bastante para implementar outra.
 
 ### O que a torna avançada
@@ -93,7 +93,7 @@ sem verificação de contrato de traits. Detalhes na seção 5.
 
 ## 2. Bugs encontrados e corrigidos
 
-Todos foram reproduzidos com um `.df` mínimo, corrigidos e cobertos por teste de
+Todos foram reproduzidos com um `.al` mínimo, corrigidos e cobertos por teste de
 regressão em `tests/test_regressoes.py`.
 
 ### Críticos — corrompiam a semântica
@@ -104,7 +104,7 @@ regressão em `tests/test_regressoes.py`.
 `except Exception` do `exec_MonitorBlock` os engolia. Consequência: um `yield`
 dentro de um `monitor` nunca retornava — caía no `handle` como se fosse erro.
 
-```dataforge
+```alloy
 action f():
     monitor:
         yield 42          // devolvia void e rodava o handle
@@ -189,7 +189,7 @@ falhasse, a limpeza agendada nunca acontecia — exatamente o cenário para o qu
 `cycle x in 5`, `x[0]` sobre um inteiro e `observe` sobre um número produziam
 mensagens Python cruas.
 
-**Correção:** viram `TypeError_` com mensagem em vocabulário DataForge.
+**Correção:** viram `TypeError_` com mensagem em vocabulário Alloy.
 
 ### Sérios — travavam uso legítimo
 
@@ -197,7 +197,7 @@ mensagens Python cruas.
 
 `lab[r][c] := 3  // marcar como caminho` era lido como divisão inteira, porque a
 heurística só olhava o primeiro caractere depois de `//`. Um exemplo do próprio
-repositório (`24_games_simulations.df`) falhava por isso.
+repositório (`24_games_simulations.al`) falhava por isso.
 
 **Correção:** heurística mais rigorosa (analisa se o resto da linha é prosa) e,
 principalmente, o operador **`~/`**, inequívoco.
@@ -219,14 +219,14 @@ erro de sintaxe.
 
 **15. `pip install .` falhava**
 
-`setup.py` apontava para `public/DataForge.png`, caminho inexistente. A
+`setup.py` apontava para `public/Alloy.png`, caminho inexistente. A
 instalação abortava no build do wheel.
 
 **Correção:** migração para `pyproject.toml`, sem `data_files` quebrado.
 
 **16. `pytest` não coletava nada**
 
-`tests/test_dataforge.py` chamava `sys.exit()` no nível do módulo; o pytest
+`tests/test_alloy.py` chamava `sys.exit()` no nível do módulo; o pytest
 abortava com `INTERNALERROR`. Além disso, a função auxiliar `test()` e a classe
 `TestResults` eram coletadas como testes e falhavam por fixture ausente.
 
@@ -234,14 +234,14 @@ abortava com `INTERNALERROR`. Além disso, a função auxiliar `test()` e a clas
 para `verificar()` e `Resultados`, e um `test_suite_legada()` expõe o resultado
 ao pytest. Funciona nas duas formas.
 
-**17. Todos os templates de `dataforge new` geravam código inválido**
+**17. Todos os templates de `alloy new` geravam código inválido**
 
 Os seis templates usavam sintaxe que a linguagem não tem: `adopt X from "Y"`,
 lambdas `=>` sem `lambda`, `end` para fechar blocos, `show()`, `isnot`,
-`to_number()`, `push()`. Nenhum passava nem no `dataforge check`.
+`to_number()`, `push()`. Nenhum passava nem no `alloy check`.
 
 **Correção:** os seis foram reescritos em sintaxe real e verificados — os oito
-arquivos `.df` gerados passam no `check`, e os executáveis rodam. O servidor
+arquivos `.al` gerados passam no `check`, e os executáveis rodam. O servidor
 HTTP do template `api` foi testado com requisições reais (GET, POST, 404).
 
 **18. `Text.render` só aceitava `{{chave}}`**
@@ -303,9 +303,9 @@ Comandos e resultados desta auditoria:
 |-------------|---------|-----------|
 | Testes unitários | `python3 -m pytest tests/ -q` | **240 passando** |
 | Exercícios | `python3 exercicios/run_all.py` | **180/180** |
-| Exemplos | `examples/*.df` | **42/42** |
+| Exemplos | `examples/*.al` | **42/42** |
 | Blocos de documentação | executados um a um | **93/94** (o restante é lista de assinaturas) |
-| Templates de projeto | `dataforge check` em cada `.df` gerado | **8/8** |
+| Templates de projeto | `alloy check` em cada `.al` gerado | **8/8** |
 | Módulos da stdlib | import de todos | **20 módulos, 674 símbolos** |
 | Instalação | `pip install .` em venv limpo | **funciona** |
 | Servidor HTTP | GET, POST, GET por id, 404 | **funciona** |
@@ -336,12 +336,12 @@ Cada um traz enunciado comentado e verifica o próprio resultado com `assert`.
 > para o que ainda resta. Mantida aqui como registro do diagnóstico original.
 
 
-Em ordem de impacto. As três primeiras são o que separa DataForge de uma
+Em ordem de impacto. As três primeiras são o que separa Alloy de uma
 linguagem que dá para usar em produção.
 
 ### Prioridade alta
 
-**1. Análise estática (`dataforge check` de verdade)**
+**1. Análise estática (`alloy check` de verdade)**
 
 Hoje o `check` só valida sintaxe. Um nome inexistente, uma aridade errada ou um
 tipo incompatível só aparecem quando aquela linha executa. Falta um passe sobre a
@@ -418,7 +418,7 @@ corriam desde a chamada.
 
 **9. Ferramental**
 
-- Formatador (`dataforge fmt`) — indentação obrigatória sem formatador convida a
+- Formatador (`alloy fmt`) — indentação obrigatória sem formatador convida a
   divergência de estilo.
 - *Language server* (LSP) para autocompletar, ir-para-definição e erros em tempo
   real. A gramática TextMate existe, mas só colore.
@@ -427,7 +427,7 @@ corriam desde a chamada.
 
 **10. Gerenciador de pacotes** — *feito no 4.0*
 
-`dataforge add/remove/install/list/search/pack/publish`, com semver (`^`, `~`,
+`alloy add/remove/install/list/search/pack/publish`, com semver (`^`, `~`,
 comparadores), lockfile com sha256, resolução de dependências transitivas e
 quatro origens: registro, pasta local, git e URL. O registro é um índice
 estático — `index.json` mais tarballs — servido junto com o site.
@@ -473,7 +473,7 @@ que a mensagem de erro.
 na fronteira. `Arcane.Ponte` responde se o pacote existe, explora o que
 ele oferece e converte quando se pede.
 
-A promessa de zero dependências continua inteira: nada em `dataforge/`
+A promessa de zero dependências continua inteira: nada em `alloy/`
 importa nada de fora. O que mudou é que o **programa de quem escreve**
 passa a poder escolher as suas, e a palavra `Python` na linha do `adopt`
 marca onde a fronteira foi cruzada.
@@ -487,7 +487,7 @@ E a tabela e os algoritmos já existiam um módulo ao lado. `Arcane.Analytics` t
 um Frame com 25 métodos; `Arcane.Cortex` tem 25 algoritmos de verdade. As
 palavras não precisavam ser implementadas — precisavam ser **ligadas**.
 
-```dataforge
+```alloy
 t := frame registros                  // AnalyticsFrame, com select/filter/group_by
 
 modelo := train "floresta" using {
@@ -502,16 +502,16 @@ chama `Cortex.floresta(…)` direto e vê todos os parâmetros.
 
 ---
 
-## 5.5 O que foi implementado no DataForge 4.0
+## 5.5 O que foi implementado no Alloy 4.0
 
 Esta seção registra o que saiu do "falta" e virou realidade, seguindo o roadmap
-de `DataForge_4_0_5_0_Roadmap_Melhorias.docx`.
+de `Alloy_4_0_5_0_Roadmap_Melhorias.docx`.
 
 ### Fase 1 — Núcleo (roadmap §3)
 
 | Item | Estado | Onde |
 |------|--------|------|
-| Type checker estático | **feito** | `typechecker.py`, `dataforge check` |
+| Type checker estático | **feito** | `typechecker.py`, `alloy check` |
 | Stack traces | **feito** | `errors.py`, com linha, coluna e cadeia |
 | Records | **feito** | imutáveis, igualdade estrutural, `with` |
 | Enums | **feito** | valores associados, integração com `match` |
@@ -526,11 +526,11 @@ de `DataForge_4_0_5_0_Roadmap_Melhorias.docx`.
 
 | Item | Estado | Comando |
 |------|--------|---------|
-| Formatter | **feito** | `dataforge fmt [--check]` |
-| Linter | **feito** | `dataforge lint [--strict]` |
+| Formatter | **feito** | `alloy fmt [--check]` |
+| Linter | **feito** | `alloy lint [--strict]` |
 | REPL avançado | **feito** | `:type`, `:ast`, `:check`, `:load`, `:save`, `:doc`, histórico |
-| Test runner | **feito** | `dataforge test [-v] [--filter=] [--fail-fast]` |
-| Doc generator | **feito** | `dataforge doc [--out=]` |
+| Test runner | **feito** | `alloy test [-v] [--filter=] [--fail-fast]` |
+| Doc generator | **feito** | `alloy doc [--out=]` |
 | LSP | **pendente** | |
 | Debugger | **pendente** | |
 
@@ -538,7 +538,7 @@ de `DataForge_4_0_5_0_Roadmap_Melhorias.docx`.
 
 | Item | Estado |
 |------|--------|
-| `forge.toml` | **feito** — `dataforge init` / `info`, scripts nomeados |
+| `alloy.toml` | **feito** — `alloy init` / `info`, scripts nomeados |
 | Escopo real entre módulos | **feito** — `relay` controla o que sai |
 | Imports seletivos | **feito** — `adopt M.{a, b}` e `adopt {a as b} from M` |
 | Caminhos relativos ao importador | **feito** |
@@ -635,13 +635,13 @@ O que resta, em ordem de impacto.
 - **LSP**: autocomplete, ir-para-definição, renomear, hover com tipos. O
   `typechecker` já produz diagnósticos com linha e coluna — falta o servidor.
 - **Debugger**: breakpoints, passo a passo, inspeção de variáveis.
-- **Cobertura de testes** no `dataforge test`.
+- **Cobertura de testes** no `alloy test`.
 
 ### 4.3 — Ecossistema
 
-- ~~**Gerenciador de pacotes**~~ — **feito**. `dataforge add/remove/install`,
+- ~~**Gerenciador de pacotes**~~ — **feito**. `alloy add/remove/install`,
   lockfile com integridade, registro estático.
-- ~~**Publicação**~~ — **feito**. `dataforge pack` e `dataforge publish`, com
+- ~~**Publicação**~~ — **feito**. `alloy pack` e `alloy publish`, com
   tarball reprodutível e versionamento semântico.
 - **Registro hospedado com autenticação** — hoje publicar é abrir um PR no
   repositório do registro. Basta para começar; não escala para milhares de
@@ -699,7 +699,7 @@ O que resta, em ordem de impacto.
   implementá-los seria reescrever um servidor de produção. Em produção
   pública, nginx ou Caddy na frente.
 - ~~**Depurador de mais de uma thread**~~ e ~~**breakpoint condicional**~~ —
-  **feitos**. O `dataforge dap` tem estado de parada POR THREAD: cada uma
+  **feitos**. O `alloy dap` tem estado de parada POR THREAD: cada uma
   para, mostra a própria pilha e anda sozinha, e `threads` lista as vivas.
   A decisão de parar continua herdada de `depurador.py` — os atributos que
   ela lê viraram propriedades que olham a thread atual, em vez de a
@@ -717,7 +717,7 @@ O que resta, em ordem de impacto.
 
 ## 7. Resumo em uma frase
 
-DataForge é uma linguagem de programação real e agora razoavelmente madura: os
+Alloy é uma linguagem de programação real e agora razoavelmente madura: os
 vinte e um defeitos do 3.1 e os cinco encontrados no 4.0 foram corrigidos e
 cobertos por teste, e o núcleo ganhou tipos verificados, análise estática,
 records, enums, pattern matching estrutural, generators preguiçosos, módulos com

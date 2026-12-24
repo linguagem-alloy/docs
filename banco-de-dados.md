@@ -15,7 +15,7 @@ publicado de cada servidor, um arquivo por protocolo — não há
 
 ## Começar
 
-```dataforge
+```alloy
 adopt Arcane.Database as Banco
 
 db := Banco.connect("loja.db")      // ou Banco.memory(), para teste
@@ -36,7 +36,7 @@ Banco.upsert(db, "produtos", {"sku": "CAF-500", "nome": "Café 500g",
 
 ## Parâmetros, sempre
 
-```dataforge
+```alloy
 // certo
 Banco.query(db, "SELECT * FROM produtos WHERE sku = ?", [sku])
 
@@ -48,7 +48,7 @@ Nome de **coluna**, de tabela e de índice não pode ir por parâmetro — o
 SQLite não aceita — e por isso vai concatenado. Para esses, o módulo
 **recusa** o que não parece um nome:
 
-```dataforge
+```alloy
 Banco.aggregate(db, "vendas", {"n": ["count", "*"]},
                 order_by := "valor; DROP TABLE vendas")
 // erro: 'valor; DROP TABLE vendas' nao e um nome valido
@@ -98,7 +98,7 @@ em SQL.
 
 ## Transações
 
-```dataforge
+```alloy
 action vender(sku, quantos):
     action corpo():
         p := Banco.query_one(db, "SELECT * FROM produtos WHERE sku = ?", [sku])
@@ -143,7 +143,7 @@ venda inteira.
 
 ### `increment`, e não ler-somar-escrever
 
-```dataforge
+```alloy
 // errado, e o erro é silencioso
 p := Banco.query_one(db, "SELECT estoque FROM produtos WHERE id = ?", [7])
 Banco.update(db, "produtos", {"estoque": p["estoque"] - 1}, {"id": 7})
@@ -161,7 +161,7 @@ na forma ingênua.
 
 ## Relatório
 
-```dataforge
+```alloy
 Banco.aggregate(db, "vendas", {
     "receita": ["sum", "valor"],
     "vendas":  ["count", "*"],
@@ -192,7 +192,7 @@ SELECT * FROM produtos WHERE nome LIKE '%cafe%'
 `LIKE` com `%` na frente **não usa índice nenhum**. O FTS5 usa índice
 invertido e ordena por relevância:
 
-```dataforge
+```alloy
 Banco.create_search(db, "produtos", ["nome", "categoria"])
 Banco.search(db, "produtos", "merce")     // acha "mercearia"
 ```
@@ -208,7 +208,7 @@ Banco.search(db, "produtos", "merce")     // acha "mercearia"
 
 ## Diagnóstico
 
-```dataforge
+```alloy
 Banco.explain(db, "SELECT * FROM vendas WHERE vendedor = ?", ["ana"])
 // {"varre_tabela": yes, "aviso": "le a tabela inteira: SCAN vendas"}
 
@@ -242,7 +242,7 @@ log com dez índices, gravar fica mais lento que ler.
 
 ## Migrações
 
-```dataforge
+```alloy
 steady MIGRACOES := [
     {"version": 1, "description": "clientes",
      "up":   "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT);",
@@ -289,7 +289,7 @@ Para isso, `increment`, `upsert` e `transacao`.
 
 ## Forge — os outros cinco motores
 
-```dataforge
+```alloy
 adopt Forge
 
 db := Forge.conectar("postgres://usuario:senha@localhost:5432/app")
@@ -325,7 +325,7 @@ como `TEXT`, nunca como `REAL`.
 
 ## Veja também
 
-- [Exemplos completos](https://dataforge-lang.vercel.app/docs/tecnicas/banco-de-dados/crud) — livraria, biblioteca, comércio, estoque, PDV
-- [Relatórios e busca](https://dataforge-lang.vercel.app/docs/tecnicas/banco-de-dados/relatorios)
-- [Um painel sobre o banco](https://dataforge-lang.vercel.app/docs/vitrine/projeto)
-- `Arcane.Forge` — [/docs/banco-de-dados](https://dataforge-lang.vercel.app/docs/banco-de-dados)
+- [Exemplos completos](https://alloy-language.vercel.app/docs/tecnicas/banco-de-dados/crud) — livraria, biblioteca, comércio, estoque, PDV
+- [Relatórios e busca](https://alloy-language.vercel.app/docs/tecnicas/banco-de-dados/relatorios)
+- [Um painel sobre o banco](https://alloy-language.vercel.app/docs/vitrine/projeto)
+- `Arcane.Forge` — [/docs/banco-de-dados](https://alloy-language.vercel.app/docs/banco-de-dados)

@@ -4,7 +4,7 @@ Como o interpretador funciona por dentro, e as decisões que valem
 lembrar antes de mexer em qualquer coisa.
 
 Este documento é mantido junto do código, em
-[`CLAUDE.md`](https://github.com/estevam5s/DataForge/blob/main/CLAUDE.md),
+[`CLAUDE.md`](https://github.com/estevam5s/alloy/blob/main/CLAUDE.md),
 e serve de contexto tanto para quem contribui quanto para ferramentas
 de assistência. Ele é atualizado no mesmo commit da mudança que
 descreve — por isso o tom é direto e cheio de "por que isto foi feito
@@ -14,14 +14,14 @@ assim", que é a parte que se perde primeiro.
 
 ## O que é este projeto
 
-**DataForge** é uma linguagem de programação interpretada, de propósito geral,
+**Alloy** é uma linguagem de programação interpretada, de propósito geral,
 implementada em Python 3.10+ **sem dependências externas no runtime**. Não é um
 DSL nem um transpilador: tem lexer, parser recursivo descendente, AST tipada,
 analisador estático e interpretador de árvore próprios.
 
 - Versão atual: **1.0.0**
-- Extensão dos arquivos: `.df`
-- Entrypoints: `dataforge` e `df` (mesmo `main`)
+- Extensão dos arquivos: `.al`
+- Entrypoints: `alloy` e `al` (mesmo `main`)
 - Licença: MIT
 
 ### Verificação rápida — rode antes e depois de mexer
@@ -30,11 +30,11 @@ analisador estático e interpretador de árvore próprios.
 python3 -m pytest tests/ -q                          # mais de 1850 testes
 python3 exercicios/run_all.py                        # 227 exercícios
 python3 tools/verificar_docs.py                      # os códigos do site compilam
-for f in examples/*.df; do python3 -m dataforge run "$f" >/dev/null || echo "FALHOU $f"; done
+for f in examples/*.al; do python3 -m alloy run "$f" >/dev/null || echo "FALHOU $f"; done
 ```
 
 **Cuidado com instalação velha no PATH.** Há três lugares onde o
-DataForge pode estar instalado (`.venv/`, `~/.dataforge/`, o Python do
+Alloy pode estar instalado (`.venv/`, `~/.alloy/`, o Python do
 sistema), e uma cópia antiga produz erros que não existem no repositório
 — foi assim que um `LexError: Unexpected character: '$'` apareceu num
 arquivo que usava interpolação normalmente. O `.venv` deve estar em modo
@@ -48,7 +48,7 @@ isso ao usuário em vez de assumir que foi você.
 ## Mapa do código
 
 ```
-dataforge/
+alloy/
   tokens.py        305   TokenType (enum) + KEYWORDS (81 palavras reservadas)
   lexer.py         556   texto → tokens. INDENT/DEDENT, interpolação, '//' vs '~/'
   parser.py       1941   recursivo descendente: tokens → AST
@@ -59,13 +59,13 @@ dataforge/
   cauda.py         170   'yield f(…)' vira salto, e a recursão deixa de ter teto
   typechecker.py  1752   análise estática: nomes, aridade, tipos, alcance
   resolucao.py     190   onde mora o módulo de um 'adopt' — a única cópia
-  superficie.py    300   o que um .df oferece, sem executá-lo
-  formatter.py     280   dataforge fmt
-  linter.py        394   dataforge lint
-  testrunner.py    380   dataforge test, com cobertura de linha
+  superficie.py    300   o que um .al oferece, sem executá-lo
+  formatter.py     280   alloy fmt
+  linter.py        394   alloy lint
+  testrunner.py    380   alloy test, com cobertura de linha
   cobertura.py     170   quais linhas os testes executaram
-  docgen.py        218   dataforge doc
-  project.py       184   forge.toml
+  docgen.py        218   alloy doc
+  project.py       184   alloy.toml
   environment.py    91   cadeia de escopos
   errors.py        167   hierarquia de erros, sinais de controle, stack traces
   builtins.py     1224   225 funções globais, sem import
@@ -85,18 +85,18 @@ doc/               INSTALACAO, TUTORIAL, REFERENCIA, BIBLIOTECA_PADRAO,
 examples/          44 programas de demonstração
 exercicios/        227 exercícios em 31 módulos + run_all.py
                    (os módulos 11-23 têm um .md explicativo por exercício)
-projetos/          4 programas completos com forge.toml e testes
+projetos/          4 programas completos com alloy.toml e testes
 tools/             gerar_doc_stdlib, gerar_gramatica, gerar_ref_kiln
-tests/             test_dataforge.py (legado), test_regressoes.py, test_dataforge4.py
+tests/             test_alloy.py (legado), test_regressoes.py, test_alloy4.py
 tools/             gerar_doc_stdlib.py
 editor/vscode/     extensão do VS Code — gramática **gerada** de tokens.py,
-                   snippets, ícone. Instalada por 'dataforge editor'.
+                   snippets, ícone. Instalada por 'alloy editor'.
 ```
 
 ### Fluxo de execução
 
 ```
-arquivo.df → tokenize() → parse() → [check_program()] → Interpreter().run(ast)
+arquivo.al → tokenize() → parse() → [check_program()] → Interpreter().run(ast)
              lexer.py     parser.py  typechecker.py     interpreter.py
 ```
 
@@ -111,7 +111,7 @@ O interpretador despacha por nome de classe: um nó `GivenBlock` procura
 
 ## A linguagem em 90 segundos
 
-```dataforge
+```alloy
 // atribuição, constante, tipo opcional, saída
 x := 10
 steady PI := 3.14159
@@ -217,7 +217,7 @@ relay somar, Ponto
 
 ### Tabela de tradução
 
-| Conceito | DataForge |
+| Conceito | Alloy |
 |----------|-----------|
 | `=` | `:=` |
 | `const` | `steady` |
@@ -254,7 +254,7 @@ relay somar, Ponto
 
 ---
 
-## Armadilhas — leia antes de escrever `.df`
+## Armadilhas — leia antes de escrever `.al`
 
 Estas são as que mais custam tempo:
 
@@ -342,7 +342,7 @@ Estas são as que mais custam tempo:
   `testrunner`, `docgen`, `project`, e os `arcane_*` novos). Siga o arquivo.
 - Documentação em `doc/`, exercícios e mensagens ao usuário final em
   **português**.
-- Sem dependências externas em `dataforge/`. A stdlib usa apenas a stdlib do
+- Sem dependências externas em `alloy/`. A stdlib usa apenas a stdlib do
   Python.
 - Mensagens de erro devem dizer **o que fazer**. Compare:
   `"Invalid assignment target"` (ruim) com `"'no' is a reserved keyword and
@@ -386,7 +386,7 @@ volta de laço (reaproveitado quando o corpo não captura) e construção
 de AST em tempo de execução (`x += 1` montava dois nós por volta).
 
 A carga de referência está em `tests/test_desempenho.py`; use
-`dataforge profile` num programa real antes de mexer em qualquer coisa.
+`alloy profile` num programa real antes de mexer em qualquer coisa.
 
 **O reaproveitamento de escopo é a otimização mais perigosa do
 interpretador.** Se o corpo do laço captura o escopo — uma ação, um
@@ -406,7 +406,7 @@ um `lambda` vive dentro de uma expressão.
 5. `interpreter.py` — `exec_<Nó>` para instrução, `eval_<Nó>` para expressão.
 6. `typechecker.py` — `st_<Nó>` ou `ex_<Nó>`, senão o analisador ignora o
    recurso novo.
-7. **Teste em `tests/test_dataforge4.py`** e um exercício em `exercicios/`.
+7. **Teste em `tests/test_alloy4.py`** e um exercício em `exercicios/`.
 8. Atualize `doc/REFERENCIA.md` — inclusive a §1.6 e a gramática EBNF.
 
 ### Ao mexer em `KEYWORDS`
@@ -415,7 +415,7 @@ Toda palavra em `KEYWORDS` deixa de poder ser identificador. Antes de adicionar
 uma, confirme que o parser realmente a consome:
 
 ```bash
-grep -c "TokenType.NOVA\b" dataforge/parser.py    # precisa ser > 0
+grep -c "TokenType.NOVA\b" alloy/parser.py    # precisa ser > 0
 ```
 
 Se for 0, ela só quebra código de usuário sem entregar nada. Sete palavras já
@@ -440,7 +440,7 @@ Confirme que todos carregam e regenere a doc:
 ```bash
 python3 -c "
 import sys; sys.path.insert(0,'.')
-from dataforge.stdlib import get_module, list_modules
+from alloy.stdlib import get_module, list_modules
 for m in sorted(set(list_modules())): assert get_module(m) is not None, m
 print('ok')"
 
@@ -462,39 +462,39 @@ Os apelidos (`Zip`, `Cor`, `Banco`) são traduzidos para o nome oficial por
 
 | Comando | Arquivo | Faz |
 |---------|---------|-----|
-| `dataforge check` | `typechecker.py` | nomes, aridade, tipos, alcance (aceita arquivo, pasta ou padrão) |
-| `dataforge test` | `testrunner.py` | descobre `*_test.df`, `tests/`; `--cobertura` e `--minimo=80` |
-| `dataforge fmt` | `formatter.py` | formata (`--check` só verifica) |
-| `dataforge lint` | `linter.py` | estilo e higiene |
-| `dataforge doc` | `docgen.py` | Markdown a partir dos comentários |
-| `dataforge init` | `project.py` | cria `forge.toml` e esqueleto |
-| `dataforge info` | `project.py` | mostra o manifesto |
-| `dataforge repl` | `repl.py` | console com `:type`, `:ast`, `:load` |
-| `dataforge editor` | `cli.py` | instala a coloração no VS Code e derivados |
-| `dataforge new` | `modelos.py` + `scaffold.py` | 9 modelos; todo projeto criado passa nos próprios testes |
-| `dataforge vitrine` | `vitrine_cli.py` | `run`, `dev` (hot reload), `doctor`, `new`. Sem `build` nem `deploy` — e os dois explicam por quê |
-| `dataforge stats` | `cli.py` | inventário: ações, blueprints, o arquivo e a ação mais longos |
-| `dataforge profile` | `cli.py` | tempo **próprio** por ação (o acumulado somaria mais de 100%) |
-| `dataforge fix` | `cli.py` | formata e aponta o que exige julgamento |
-| `dataforge add/remove` | `packages.py` | instala e desinstala dependências |
-| `dataforge install` | `packages.py` | resolve o `forge.toml` inteiro |
-| `dataforge search` | `packages.py` | procura no registro |
-| `dataforge pack/publish` | `packages.py` | empacota e publica |
+| `alloy check` | `typechecker.py` | nomes, aridade, tipos, alcance (aceita arquivo, pasta ou padrão) |
+| `alloy test` | `testrunner.py` | descobre `*_test.al`, `tests/`; `--cobertura` e `--minimo=80` |
+| `alloy fmt` | `formatter.py` | formata (`--check` só verifica) |
+| `alloy lint` | `linter.py` | estilo e higiene |
+| `alloy doc` | `docgen.py` | Markdown a partir dos comentários |
+| `alloy init` | `project.py` | cria `alloy.toml` e esqueleto |
+| `alloy info` | `project.py` | mostra o manifesto |
+| `alloy repl` | `repl.py` | console com `:type`, `:ast`, `:load` |
+| `alloy editor` | `cli.py` | instala a coloração no VS Code e derivados |
+| `alloy new` | `modelos.py` + `scaffold.py` | 9 modelos; todo projeto criado passa nos próprios testes |
+| `alloy vitrine` | `vitrine_cli.py` | `run`, `dev` (hot reload), `doctor`, `new`. Sem `build` nem `deploy` — e os dois explicam por quê |
+| `alloy stats` | `cli.py` | inventário: ações, blueprints, o arquivo e a ação mais longos |
+| `alloy profile` | `cli.py` | tempo **próprio** por ação (o acumulado somaria mais de 100%) |
+| `alloy fix` | `cli.py` | formata e aponta o que exige julgamento |
+| `alloy add/remove` | `packages.py` | instala e desinstala dependências |
+| `alloy install` | `packages.py` | resolve o `alloy.toml` inteiro |
+| `alloy search` | `packages.py` | procura no registro |
+| `alloy pack/publish` | `packages.py` | empacota e publica |
 
 ### As ferramentas não podem morrer no meio da pasta
 
 `check`, `fmt` e `lint` aceitam arquivo, pasta ou padrão, e resolvem a lista
 com `_expandir()`. A leitura passa por `_ler()`, que devolve `(fonte, None)`
-ou `(None, motivo)`: um `.df` fora de UTF-8 é reportado e os demais seguem.
+ou `(None, motivo)`: um `.al` fora de UTF-8 é reportado e os demais seguem.
 Antes disso, um único arquivo mal codificado derrubava `fmt .` inteiro com um
 `UnicodeDecodeError` cru — e `check` numa pasta estourava `IsADirectoryError`.
 
 Há teste para os dois casos em `tests/test_regressoes.py`, mais um que proíbe
-qualquer `.df` fora de UTF-8 no repositório.
+qualquer `.al` fora de UTF-8 no repositório.
 
 ### Cobertura de linha
 
-`dataforge test --cobertura` diz quais linhas rodaram, e
+`alloy test --cobertura` diz quais linhas rodaram, e
 `--minimo=80` reprova no CI. Os dois números têm um jeito próprio de
 mentir, e o arquivo `cobertura.py` existe para que nenhum deles minta:
 
@@ -514,7 +514,7 @@ ação nunca chamada aparece com **0%** e não 20%. E um arquivo que
 nenhum teste toca aparece com 0% em vez de sumir do relatório — sumir é
 o que faz uma cobertura de 95% conviver com metade do sistema sem teste.
 
-`forge_modules/` ficou fora da descoberta: um projeto com 13 testes
+`alloy_modules/` ficou fora da descoberta: um projeto com 13 testes
 relatava **89**, e a suíte ficava vermelha por falha de uma biblioteca
 que ninguém escreveu.
 
@@ -524,7 +524,7 @@ que ninguém escreveu.
 troca `self.filename` enquanto o corpo roda. Duas coisas dependiam
 disso e as duas estavam erradas:
 
-1. Um `1 / 0` na linha 5 de `lib.df` era reportado como `main.df:5`,
+1. Um `1 / 0` na linha 5 de `lib.al` era reportado como `main.al:5`,
    **com o trecho do outro arquivo desenhado embaixo da seta**. Em
    projeto grande isso manda a pessoa depurar o arquivo errado.
 2. A cobertura de um módulo importado era contada no arquivo de teste.
@@ -540,7 +540,7 @@ quando o que recebeu não é dele.
 ### O analisador atravessa arquivos
 
 `P.naoExiste()` e `P.criar(1, 2, 3)` são acusados **antes de rodar**,
-mesmo quando `P` vem de outro `.df`. É a checagem que mais importa em
+mesmo quando `P` vem de outro `.al`. É a checagem que mais importa em
 sistema grande: num arquivo de 40 linhas o erro aparece na primeira
 execução; num de 200 arquivos, a maioria das chamadas é entre módulos, e
 todas elas eram invisíveis.
@@ -550,7 +550,7 @@ Três arquivos sustentam isso:
 | Onde | O quê |
 |---|---|
 | `resolucao.py` | onde mora o módulo que um `adopt` pede — **a única cópia** |
-| `superficie.py` | o que um `.df` oferece, lido com lexer e parser, **sem executar** |
+| `superficie.py` | o que um `.al` oferece, lido com lexer e parser, **sem executar** |
 | `typechecker.py` | `st_AdoptStatement` guarda a superfície; `ex_MemberAccess` e `_conferir_chamada_de_modulo` cobram |
 
 A superfície lê só o que `relay` exporta, quando há `relay` — um módulo
@@ -574,8 +574,8 @@ E um pacote não sabia se importar pelo **próprio nome**. O teste de uma
 biblioteca escreve `adopt validador`, não `adopt ../src/main`, porque
 precisa exercitá-la pelo caminho que um usuário usaria: as suítes dos
 **vinte** pacotes do repositório falhavam, e a CI não apanhava — ela não
-rodava `dataforge test` dentro de `packages/`.
-E `dataforge deps` tinha a **terceira** cópia da regra — uma expressão
+rodava `alloy test` dentro de `packages/`.
+E `alloy deps` tinha a **terceira** cópia da regra — uma expressão
 regular que começava em `[A-Za-z_]`, então `./vizinho` nunca casava. O
 comando cuja única função é mostrar o grafo de imports dizia "0 arquivos
 com imports próprios" em todo projeto do repositório, e a detecção de
@@ -593,7 +593,7 @@ essa guarda, `a - b` viraria um arquivo chamado `a-b`.
 execução, no primeiro `adopt`, e o `check` passava limpo num projeto que
 não sobe. `superficie.ciclo_a_partir_de` faz busca em **largura**, para
 achar o ciclo mais curto — o mais fácil de quebrar — e a mensagem mostra
-a cadeia inteira (`a.df → b.df → c.df → a.df`), porque um ciclo de
+a cadeia inteira (`a.al → b.al → c.al → a.al`), porque um ciclo de
 quatro arquivos é impossível de quebrar sem saber por onde ele passa.
 
 ### O analisador vê dentro dos objetos
@@ -635,22 +635,22 @@ original.
 
 ## O gerenciador de pacotes
 
-`dataforge add` resolve, baixa e instala; `adopt` encontra o resultado. As
+`alloy add` resolve, baixa e instala; `adopt` encontra o resultado. As
 três peças:
 
 | Onde | O quê |
 |------|-------|
-| `dataforge/packages.py` | `Versao`, `Requisito` (semver `^` `~` `>=`), `Registro`, `Dependencia`, `Lock`, `resolver()`, `instalar_pacote()`, `empacotar()` |
-| `dataforge/cli.py` | `add_command`, `remove_command`, `install_command`, `list_command`, `search_command`, `pack_command`, `publish_command` |
-| `dataforge/interpreter.py` | `_procurar_em_pacotes()` — o `adopt` olha `forge_modules/`, subindo até achar um `forge.toml` |
+| `alloy/packages.py` | `Versao`, `Requisito` (semver `^` `~` `>=`), `Registro`, `Dependencia`, `Lock`, `resolver()`, `instalar_pacote()`, `empacotar()` |
+| `alloy/cli.py` | `add_command`, `remove_command`, `install_command`, `list_command`, `search_command`, `pack_command`, `publish_command` |
+| `alloy/interpreter.py` | `_procurar_em_pacotes()` — o `adopt` olha `alloy_modules/`, subindo até achar um `alloy.toml` |
 
 Layout de um projeto com dependências:
 
 ```
-forge.toml          o que você pediu      (versionado)
-forge.lock          o que foi instalado   (versionado)
-forge_modules/      os pacotes            (NÃO versionado)
-~/.dataforge/cache/ tarballs, entre projetos
+alloy.toml          o que você pediu      (versionado)
+alloy.lock          o que foi instalado   (versionado)
+alloy_modules/      os pacotes            (NÃO versionado)
+~/.alloy/cache/ tarballs, entre projetos
 ```
 
 **O registro é estático**: uma pasta com `index.json` e `pacotes/*.tar.gz`,
@@ -670,7 +670,7 @@ Três decisões que valem lembrar:
 
 ### Os pacotes deste repositório
 
-`packages/` tem quatro bibliotecas escritas em DataForge, publicadas no
+`packages/` tem quatro bibliotecas escritas em Alloy, publicadas no
 registro do site: `validador` (CPF/CNPJ/e-mail e esquema de formulário),
 `tabela` (saída para terminal), `datas` (datas em pt-BR com feriados) e
 `cofre` (configuração em camadas). Somam 46 testes.
@@ -679,13 +679,13 @@ Elas servem de referência para quem for escrever um pacote — e de prova de
 que o gerenciador funciona ponta a ponta.
 
 ```bash
-cd packages/validador && dataforge pack
-dataforge publish --registry=../../site/public/registry
+cd packages/validador && alloy pack
+alloy publish --registry=../../site/public/registry
 ```
 
 ## Kiln — o framework web
 
-`dataforge/stdlib/kiln.py` é o runtime; as onze palavras da linguagem
+`alloy/stdlib/kiln.py` é o runtime; as onze palavras da linguagem
 (`server`, `route`, `respond`, `render`, `redirect`, `middleware`, `after`,
 `mount`, `assets`, `views`, `ignite`) atravessam os cinco lugares de sempre e estão em
 `CONTEXTUAIS_KILN`, não em `KEYWORDS`.
@@ -700,7 +700,7 @@ Três decisões que valem lembrar:
 
 1. **`server` monta, `ignite` sobe.** Sem essa separação, um teste que
    importasse o módulo subiria o servidor e nunca terminaria. É por isso que
-   `projetos/loja-web` tem `app.df` e `main.df` separados.
+   `projetos/loja-web` tem `app.al` e `main.al` separados.
 2. **`respond` e `render` levantam `YieldSignal`.** Encerram a rota como
    `yield` encerra uma ação — e o `typechecker` marca isso devolvendo `True`,
    senão o analisador acusaria "código inalcançável" logo abaixo.
@@ -714,7 +714,7 @@ template comeria os dados.
 
 ## Vitrine — dashboards e aplicações de dados
 
-`dataforge/stdlib/vitrine/` é o segundo framework web, e ele resolve um
+`alloy/stdlib/vitrine/` é o segundo framework web, e ele resolve um
 problema diferente do Kiln. **Nenhuma palavra reservada nova**: tudo é
 chamada de ação num módulo da biblioteca.
 
@@ -860,7 +860,7 @@ Dois bugs que a busca textual custou, ambos silenciosos:
 `snapshot` usa a infraestrutura que **já existia e não estava ligada a
 nada** (`_caminho_snapshot`, `carregar_snapshots`, `gravar_snapshots`,
 `REGISTRO.snapshots`). Um JSON por arquivo de teste, ao lado dele.
-Na primeira vez grava e passa; `DF_ATUALIZAR_SNAPSHOT=1` aceita a
+Na primeira vez grava e passa; `AL_ATUALIZAR_SNAPSHOT=1` aceita a
 mudança. Atualizar por padrão seria pior que não ter instantâneo.
 
 `Crucible.banco(db)` abre transação e a desfaz no fim do trial. O
@@ -875,7 +875,7 @@ toda vez não é instável, está quebrado.
 
 | Arquivo | Gerador | Guardado por |
 |---------|---------|--------------|
-| `editor/vscode/syntaxes/dataforge.tmLanguage.json` | `tools/gerar_gramatica.py` | `tests/test_editor.py` |
+| `editor/vscode/syntaxes/alloy.tmLanguage.json` | `tools/gerar_gramatica.py` | `tests/test_editor.py` |
 | `site/app/docs/kiln/referencia/page.tsx` | `tools/gerar_ref_kiln.py` | — |
 | `site/app/docs/vitrine/referencia/page.tsx` | `tools/gerar_ref_vitrine.py` | `tests/test_vitrine.py` |
 | `site/app/docs/biblioteca/page.tsx` | `tools/gerar_pagina_biblioteca.py` | `tests/test_regressoes.py` |
@@ -886,7 +886,7 @@ toda vez não é instável, está quebrado.
 | `site/public/dist/*.tar.gz` | `scripts/gerar_tarball.py` | `tests/test_regressoes.py` |
 | `site/lib/marca.ts`, favicon, ícones | `tools/vetorizar_logo.py` | `tests/test_api_e_marca.py` |
 | `site/public/api/*.json` | `scripts/gerar_api.py` | `tests/test_api_e_marca.py` |
-| `dataforge/marca.py` (arte ASCII) | `tools/vetorizar_logo.py` | — |
+| `alloy/marca.py` (arte ASCII) | `tools/vetorizar_logo.py` | — |
 
 **Sessenta e sete das páginas de `/docs` são geradas.** Elas trazem o aviso na
 primeira linha, com o caminho do arquivo de conteúdo que as origina — editar o
@@ -914,8 +914,8 @@ O mesmo vale para `site/lib/highlight.ts`: há teste comparando com `tokens.py`.
 | `scripts/instalar.ps1` | Windows, PowerShell |
 | `Dockerfile` | imagem multi-estágio, usuário sem privilégio |
 
-Ambos criam uma venv em `~/.dataforge` — não tocam no Python do sistema e
-não pedem sudo. A origem do download é o site (`/dist/dataforge-X.tar.gz`),
+Ambos criam uma venv em `~/.alloy` — não tocam no Python do sistema e
+não pedem sudo. A origem do download é o site (`/dist/alloy-X.tar.gz`),
 com o GitHub apenas como alternativa.
 
 Ao mudar a versão, regenere o tarball que o site serve:
@@ -928,9 +928,9 @@ python3 scripts/gerar_tarball.py
 
 | Arquivo | Como roda | Cobre |
 |---------|-----------|-------|
-| `tests/test_dataforge4.py` | `pytest` | recursos 4.0: interpolação, ternário, records, enums, padrões, generators, stack traces, checker, stdlib nova, ferramentas |
+| `tests/test_alloy4.py` | `pytest` | recursos 4.0: interpolação, ternário, records, enums, padrões, generators, stack traces, checker, stdlib nova, ferramentas |
 | `tests/test_regressoes.py` | `pytest` | bugs já corrigidos + sincronia da doc |
-| `tests/test_dataforge.py` | `pytest` **e** script | 69 verificações da suíte original |
+| `tests/test_alloy.py` | `pytest` **e** script | 69 verificações da suíte original |
 | `tests/test_kiln.py` | `pytest` | o framework web: rotas, respostas, templates, segurança, a sintaxe da linguagem e as palavras que continuam livres |
 | `tests/test_resolucao.py` | `pytest` | onde mora o módulo de um `adopt`; ciclo no `check`; os 20 pacotes rodam; a cópia não volta |
 | `tests/test_cobertura.py` | `pytest` | o denominador e o numerador da cobertura; a linha vai para o arquivo certo |
@@ -938,15 +938,15 @@ python3 scripts/gerar_tarball.py
 | `tests/test_kiln_tempo_real.py` | `pytest` | multipart, SSE e WebSocket — o protocolo falado à mão, para pegar erro de enquadramento |
 | `tests/test_vitrine.py` | `pytest` | a Vitrine: árvore, interação, estado, cache, autenticação, gráficos, escape, HTTP — e um ciclo completo por socket |
 | `tests/test_excel.py` | `pytest` | `.xlsx`: o arquivo gerado é um ZIP válido, os tipos sobrevivem à ida e volta, `describe(frame)` |
-| `tests/test_editor.py` | `pytest` | a gramática do VS Code está em dia com `tokens.py`; os snippets são DataForge válido |
+| `tests/test_editor.py` | `pytest` | a gramática do VS Code está em dia com `tokens.py`; os snippets são Alloy válido |
 | `exercicios/run_all.py` | script | 227 exercícios em 31 módulos, cada um com `assert` |
-| `projetos/*/tests/` | `dataforge test` | 61 testes nos 4 projetos completos |
-| `examples/*.df` | manual | 44 programas maiores |
+| `projetos/*/tests/` | `alloy test` | 61 testes nos 4 projetos completos |
+| `examples/*.al` | manual | 44 programas maiores |
 
 **Ao corrigir um bug, escreva primeiro o teste que falha.** Todos os bugs
 corrigidos no 3.1 e no 4.0 têm teste correspondente.
 
-`tests/test_dataforge.py` roda nas duas formas — o `sys.exit` só dispara sob
+`tests/test_alloy.py` roda nas duas formas — o `sys.exit` só dispara sob
 `__main__`. Não renomeie `verificar()` para `test()`: o pytest tentaria coletá-la.
 
 ---
@@ -960,7 +960,7 @@ estática com sugestões, stack traces, interpolação, ternário, `??`, `?.`, `
 spread/rest, desestruturação, compreensões, records imutáveis com `with`, enums
 com valores, pattern matching estrutural completo, generators preguiçosos
 (inclusive infinitos), imports seletivos, `relay` real, detecção de ciclos,
-`forge.toml`, e as seis ferramentas de linha de comando.
+`alloy.toml`, e as seis ferramentas de linha de comando.
 
 O que **ainda não existe** (não invente que existe):
 
@@ -970,7 +970,7 @@ O que **ainda não existe** (não invente que existe):
 - **Exaustividade além do enum** — o `match` avisa quando um membro de
   enum fica de fora, mas não confere sequências nem records.
 - **Debugger** — não há breakpoint nem passo a passo. O LSP existe
-  (`dataforge lsp`, em `lsp.py`) e cobre autocompletar, hover, definição,
+  (`alloy lsp`, em `lsp.py`) e cobre autocompletar, hover, definição,
   referências, esquema, assinatura, renomear, formatar e correção rápida —
   servido do mesmo `typechecker`. Depuração continua sendo `out` e stack trace.
 - **Bytecode** — continua sendo interpretador de árvore. O que existe é
@@ -1013,7 +1013,7 @@ O que **ainda não existe** (não invente que existe):
 
 ### Chamada de cauda
 
-`yield` em DataForge **devolve e encerra**, então `yield f(…)` não tem
+`yield` em Alloy **devolve e encerra**, então `yield f(…)` não tem
 nada depois dele: o quadro existe só para repassar o resultado. `cauda.py`
 marca esses `yield`, e `_corpo_com_salto` reusa **um** quadro em vez de
 empilhar mil.
@@ -1045,7 +1045,7 @@ coisas que valem lembrar antes de mexer em `ponte.py`:
 
 1. **`Python` é espaço de nomes reservado**, resolvido em
    `_resolver_modulo` **antes** da stdlib e dos arquivos vizinhos. Um
-   `Python.df` no disco não pode sequestrar o import.
+   `Python.al` no disco não pode sequestrar o import.
 
 2. **A ponte não converte.** Um `ndarray` continua um `ndarray` — é o
    que faz `a * 2` ser a conta vetorizada do numpy em vez de um laço
@@ -1062,9 +1062,9 @@ coisas que valem lembrar antes de mexer em `ponte.py`:
    `Fraction` e `Decimal` entram pela mesma porta.
 
 4. **A mensagem de ausência nomeia o Python exato.** O instalador cria
-   uma venv em `~/.dataforge`, e `pip install` no terminal instala em
+   uma venv em `~/.alloy`, e `pip install` no terminal instala em
    outro. E no executável único não há `pip` nenhum: ali a mensagem
-   aponta `pip install dataforge-lang`, e não um comando que nunca
+   aponta `pip install alloy-language`, e não um comando que nunca
    funcionaria.
 
 O roadmap completo está em `doc/ANALISE_E_ROADMAP.md`.
@@ -1073,7 +1073,7 @@ O roadmap completo está em `doc/ANALISE_E_ROADMAP.md`.
 
 ## Ao responder sobre o projeto
 
-- **Não afirme sem rodar.** O interpretador está aqui; execute o `.df` antes de
+- **Não afirme sem rodar.** O interpretador está aqui; execute o `.al` antes de
   dizer o que ele faz.
 - **Não invente sintaxe.** Se não está em `doc/REFERENCIA.md` ou nos exercícios
   que rodam, provavelmente não existe. `=>` só em lambda; `end` não existe; `->`
@@ -1087,14 +1087,14 @@ O roadmap completo está em `doc/ANALISE_E_ROADMAP.md`.
 ## Comandos úteis
 
 ```bash
-dataforge run arquivo.df --time      # com tempo de execução
-dataforge run arquivo.df --debug     # tokens + AST + traceback
-dataforge check src/ --strict        # avisos como erros
-dataforge test tests/ -v --fail-fast
-dataforge fmt . --check
-dataforge lint src/
-dataforge doc src/ --out=doc/API.md
-dataforge repl
+alloy run arquivo.al --time      # com tempo de execução
+alloy run arquivo.al --debug     # tokens + AST + traceback
+alloy check src/ --strict        # avisos como erros
+alloy test tests/ -v --fail-fast
+alloy fmt . --check
+alloy lint src/
+alloy doc src/ --out=doc/API.md
+alloy repl
 
 python3 exercicios/run_all.py 14     # só o módulo 14
 python3 tools/gerar_doc_stdlib.py    # regenera BIBLIOTECA_PADRAO.md
@@ -1105,7 +1105,7 @@ Depurar o lexer numa linha específica:
 ```bash
 python3 -c "
 import sys; sys.path.insert(0,'.')
-from dataforge.lexer import tokenize
+from alloy.lexer import tokenize
 for t in tokenize('x := 7 ~/ 2'): print(t)"
 ```
 
@@ -1114,10 +1114,10 @@ Rodar o analisador sobre tudo:
 ```bash
 python3 -c "
 import sys, glob; sys.path.insert(0,'.')
-from dataforge.lexer import tokenize
-from dataforge.parser import parse
-from dataforge.typechecker import check_program
-for f in glob.glob('examples/*.df') + glob.glob('exercicios/*/*.df'):
+from alloy.lexer import tokenize
+from alloy.parser import parse
+from alloy.typechecker import check_program
+for f in glob.glob('examples/*.al') + glob.glob('exercicios/*/*.al'):
     for d in check_program(parse(tokenize(open(f,encoding='utf-8').read()), f), f):
         if d.severity == 'error': print(d.format(f, color=False))"
 ```

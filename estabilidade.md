@@ -1,6 +1,6 @@
 # O que pode quebrar, e quando
 
-DataForge está em **1.0.0**. Este documento diz o que você pode
+Alloy está em **1.0.0**. Este documento diz o que você pode
 construir em cima sem medo, e o que ainda vai mudar.
 
 Ele existe porque uma linguagem sem essa resposta não é uma linguagem em
@@ -35,18 +35,18 @@ Tudo o que aparece em `doc/superficie.json`:
 - os **48 módulos** `Arcane.*`, seus **apelidos** (`Zip`, `Cor`, `Banco`)
   e cada símbolo público deles
 - os **57 comandos** da CLI e suas opções
-- os **177 códigos de erro** (`DF0101` e companhia) — o código, não o texto
-- o formato do `forge.toml` e do `forge.lock`
+- os **177 códigos de erro** (`AL0101` e companhia) — o código, não o texto
+- o formato do `alloy.toml` e do `alloy.lock`
 
 ## O que **não** está coberto
 
 Estas coisas mudam em qualquer versão, e depender delas é por sua conta:
 
-- **O texto das mensagens de erro.** O código (`DF0301`) é estável; a
+- **O texto das mensagens de erro.** O código (`AL0301`) é estável; a
   frase melhora. Case pelo código, nunca pela mensagem.
 - **A representação em texto de um valor.** `out` de um record ou de uma
   instância pode mudar de formato.
-- **Qualquer coisa dentro de `dataforge/`.** As classes do interpretador,
+- **Qualquer coisa dentro de `alloy/`.** As classes do interpretador,
   a AST, o compilador de fechamentos — são detalhe de implementação, e
   este projeto os reescreve quando medir que vale a pena.
 - **Desempenho.** Tempo e memória são resultado de medição, não promessa.
