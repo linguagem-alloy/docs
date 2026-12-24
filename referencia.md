@@ -24,7 +24,10 @@ Arquivos `.al` são UTF-8. O fim de linha encerra uma instrução; não existe `
 
 `//` é comentário **exceto** quando seguido de dígito, `(`, ou de uma
 chamada/índice/membro: ali ele é divisão inteira. `x // 2` divide;
-`x // nota` é comentário. Para dividir sem ambiguidade, `~/`.
+`x // nota` é comentário. **Dois ou mais espaços antes do `//` fazem dele
+um comentário alinhado**: `out fib(12)     // 144` imprime 144. As regras
+completas estão no [§2.5](#25-a-ambiguidade-de-). Para dividir sem
+ambiguidade, `~/`.
 
 #### Silenciar uma regra do analisador
 
@@ -46,6 +49,10 @@ ninguém pediu para esconder, e por isso não existe.
 - Dentro de `(`, `[`, `{` a indentação é ignorada.
 - Uma linha começando com `.` continua o encadeamento de métodos anterior.
 - Uma linha começando com `>>` continua o pipeline anterior.
+- Um corpo de **uma** instrução pode ficar na mesma linha do `:` —
+  `action dobro(x): yield x * 2`, `given n is 0: yield "zero"`. A árvore é
+  a mesma de um bloco com uma instrução. Continuar com linhas recuadas
+  abaixo é erro: a primeira instrução estaria dentro ou fora?
 
 ### 1.4 Identificadores
 
@@ -107,6 +114,29 @@ blueprint Conta:
         yield self.saldo
 ```
 
+As palavras de OOP que vieram depois seguem a mesma regra, cada uma no seu
+lugar — e sempre só quando o que vem em seguida confirma:
+
+| Palavra | Onde vale | Confirmada por |
+|---|---|---|
+| `internal` `readonly` `override` `overload` `exclusive` `lazy` | corpo de blueprint | um membro depois (`readonly id := 0`, `lazy get total()`) |
+| `invariant` | corpo de blueprint | uma expressão depois |
+| `abstract` `final` `sealed` `meta` | antes de `blueprint` | a palavra `blueprint` no fim da sequência |
+| `contract` `augment` | topo do arquivo | um nome e `:` (`contract Repo:`) |
+| `overload` | antes de `action`, no topo | a palavra `action` |
+| `expects` `promises` | corpo de uma ação | uma expressão depois |
+| `before(…)` e `outcome` | dentro de `promises` | — |
+
+```alloy
+readonly := 3                  // uma variável chamada 'readonly'
+contract := "assinado"         // e outra chamada 'contract'
+expects := [1, 2]
+
+blueprint Pedido:
+    readonly id := 0           // aqui 'readonly' é modificador
+    invariant self.id bigger_eq 0
+```
+
 Foi uma decisão deliberada: `get`, `set` e `final` são nomes bons demais
 para tirar de quem escreve. O parser só os trata como palavra-chave quando
 o que vem em seguida confirma a intenção — `get nome(` é propriedade,
@@ -157,7 +187,7 @@ uma atribuição comum.
 | `bigger_eq` / `>=` | comparação | maior ou igual |
 | `smaller_eq` / `<=` | comparação | menor ou igual |
 | `and` `or` `not` | lógica | conjunção, disjunção, negação |
-| `>>` | pipeline | encadeia `sift` / `morph` / `distill` |
+| `>>` | pipeline | encadeia `sift` / `morph` / `distill`, e os seis verbos de quadro (`onde`, `pegar`, `sem`, `ordenar`, `agrupar`, `resumir`) |
 | `.` | acesso | membro |
 | `[]` | acesso | índice ou fatia |
 | `()` | chamada | invocação |
@@ -278,18 +308,35 @@ out Dec.texto(Dec.arredondar(Dec.de("2.5"), 0))   # "3"
 
 ### 2.5 A ambiguidade de `//`
 
-`//` abre comentário **e** é divisão inteira. O lexer decide pelo contexto:
+`//` abre comentário **e** é divisão inteira. O lexer decide nesta ordem,
+e a primeira regra que vale encerra a decisão:
 
-É divisão inteira quando **todas** valerem:
-1. o token anterior pode terminar uma expressão (valor, `)`, `]`, `}`);
-2. há no máximo 2 espaços antes do `//`;
-3. o que vem depois começa como operando (dígito, `(`, `-`, `_` ou letra);
-4. o restante da linha não é prosa (duas palavras seguidas sem operador = prosa).
+| # | Situação | Lê como |
+|---|---|---|
+| 1 | o token anterior **não** termina uma expressão (`:=`, `,`, início de linha) | comentário |
+| 2 | dentro de `(`, `[` ou `{` que a **própria linha** fecha | divisão — um comentário engoliria o fechamento: `xs[n // 2:fim]` |
+| 3 | **dois ou mais espaços** antes do `//` | comentário alinhado: `out fib(12)     // 144` |
+| 4 | depois vem um número e, colado nele, `/` + dígito (`07/09/2026`, `3/4`) ou `:` + dígito (`08:30`, fora de colchetes) | comentário |
+| 5 | depois vem um número e, em seguida, **outro número** (`00 00 00 01`) | comentário |
+| 6 | depois vem um número seguido de letra, travessão, aspas, ou de vírgula + palavra | comentário — `// 404, nao achei` |
+| 7 | depois da vírgula vem um **nome, um espaço e um operador** | divisão — `out a // 2, a // 3` |
+| 8 | depois vem um número, `(`, `-` + número, ou uma chamada/índice/membro que termina a expressão | divisão |
+| 9 | qualquer outra coisa (`// nota`, `// TODO`) | comentário |
 
 ```alloy
-x := 7 // 2                     // divisão → 3
-x := 3  // marcar como caminho  // comentário
+a := 7
+x := 7 // 2                      // divisão → 3
+y := a // 2, a // 3              // divisão nas duas: [3, 2]
+z := 3  // marcar como caminho   // comentário — dois espaços antes
+out 10     // 07/09/2026         // comentário — imprime 10
 ```
+
+A regra 3 saiu de uma medida, e não de gosto: no repositório inteiro (os
+arquivos `.al` e os blocos do site) havia 44 `//` com dois ou mais espaços
+antes, e os 44 eram comentários com o valor esperado — lidos como
+divisão, imprimiam outra coisa sem erro nenhum. Quando um `//` lido como
+divisão não fecha a conta, a mensagem de erro diz que ele pode ter sido
+um comentário.
 
 **Recomendação: use `~/`.** É inequívoco e não depende de heurística.
 
@@ -346,6 +393,7 @@ out 5 is (not 3)       // no — 'not 3' é 'no', e 5 não é 'no'
 |----------------|---------------|---------|
 | `Integer` | inteiro de precisão arbitrária | `42` |
 | `Float` | ponto flutuante 64 bits | `3.14` |
+| `Decimal` | decimal **exato**, em base dez | `19.99d` |
 | `String` | texto imutável | `"a"` |
 | `Boolean` | `yes` / `no` | `yes` |
 | `Void` | ausência de valor | `void` |
@@ -356,6 +404,21 @@ out 5 is (not 3)       // no — 'not 3' é 'no', e 5 não é 'no'
 | *nome do blueprint* | instância | `spawn P()` |
 
 `typeof(x)` devolve esses nomes como texto.
+
+O sufixo **`d`** faz o literal nascer `Decimal`, construído a partir do
+**texto** — nunca passando por um `float`. É a diferença entre
+`Decimal("0.1")` e `Decimal(0.1)`: o segundo já carrega o erro do float.
+
+```alloy
+assert 0.1 + 0.2 is not 0.3          // Float: o classico
+assert 0.1d + 0.2d is 0.3d           // Decimal: exato
+```
+
+O `d` só conta quando **termina** o número: `19.99dias` é um número
+seguido de um nome, e um nome chamado `d` continua valendo. Misturar
+`Decimal` com `Float` numa conta é **recusado** de propósito — é por isso
+que `Decimal` não é um `Number`: um `Number` que o aceitasse faria a
+falha aparecer dentro da ação, longe de quem passou o valor.
 
 ### 3.2 Anotações de tipo
 
@@ -387,6 +450,60 @@ cadeia de herança.
 
 Regra de conveniência: **um `Integer` é aceito onde se espera `Float`**.
 
+#### A anotação vale depois da declaração
+
+O tipo fica com o nome. Toda atribuição seguinte é conferida contra ele,
+inclusive `+=` (pelo tipo do **resultado**: `s += 1` num `String` é
+concatenação e continua `String`) e a escrita que vem de dentro de uma ação:
+
+```alloy
+contador: Integer := 0
+contador := contador + 1
+recusou := no
+monitor:
+    contador := "um"
+handle TypeError:
+    recusou := yes
+assert recusou and contador is 1
+```
+
+Vale igual para um **parâmetro tipado** dentro do corpo da ação e para um
+**campo tipado** de blueprint, no cabeçalho (`blueprint B(n: Integer)`) ou no
+corpo (`n: Integer := 0`), inclusive o herdado. Num campo, `void` passa: é o
+campo "sem valor", e `self.conexao := void` ao fechar é o uso comum. O padrão
+de um campo do corpo também é conferido na declaração.
+
+Uma anotação nova troca o tipo de propósito: `contador: String := "um"`. O
+`check` acusa antes de rodar (`tipo-na-reatribuicao` e `tipo-do-campo`).
+
+#### O tipo do conteúdo: `Cluster<T>`, `Vault<K, V>`, `Set<T>`
+
+```alloy
+notas: Cluster<Float> := [7.5, 8]
+estoque: Vault<String, Cluster<Integer>> := {"sul": [4, 2]}
+
+action media(xs: Cluster<Float>) -> Float:
+    yield sum(xs) / len(xs)
+
+notas.append(9.0)
+estoque["norte"] := [1]
+assert round(media(notas), 2) is 8.17
+```
+
+O conteúdo é conferido **na fronteira** (declaração, parâmetro, retorno, campo
+— o erro diz qual item, ou qual chave), **na inserção** e **pelo `check`**
+(`tipo-do-conteudo`, quando um literal prova o erro). Só `Cluster`, `Vault` e
+`Set` aceitam `<…>`; `Vault` leva dois tipos. `Any` dentro desliga a conferência
+daquela posição.
+
+A guarda de inserção (`append`, `insert`, `extend`, `xs[i] :=`, `+=`,
+`v[k] :=`, `set`, `update`, `add`) vale para a coleção que **nasce** na
+declaração: um literal, uma compreensão, `cluster(…)`/`vault(…)`,
+`Collections.set(…)` ou o padrão de um campo. Uma coleção que já existia é
+conferida na entrada e **continua sendo o mesmo objeto** — sem cópia, porque a
+cópia mudaria em silêncio quem já a segurava. `typeof` continua respondendo
+`Cluster`, `Vault` e `Set`.
+
 #### Tipo de outro módulo
 
 Um tipo importado é nomeado como qualquer coisa importada — com o apelido do
@@ -411,7 +528,72 @@ A verificação compara o **último segmento**: um record não carrega o apelido
 quem o importou, e o mesmo `Pedido` é `M.Pedido` aqui, `P.Pedido` no vizinho e
 `Pedido` em casa.
 
-### 3.3 Conversão
+### 3.3 Tuplas
+
+`(1, "a")` é uma **forma**: tamanho fixo, um tipo por casa, imutável.
+`(1)` continua sendo agrupamento; a tupla de um item é `(1,)`, e a vazia
+é `()`.
+
+```alloy
+t := (1, "a")
+par: Tuple<Integer, String> := (1, "a")
+
+action dividir(a: Integer, b: Integer) -> Tuple<Integer, Integer>:
+    yield (a ~/ b, a % b)
+
+inteiro, resto := dividir(17, 5)
+```
+
+| | Muda? | Conteúdo |
+|---|---|---|
+| `Cluster` | sim | itens do mesmo tipo, quantidade livre |
+| `Frozen` | não | um `Cluster` congelado (`freeze([1, 2])`) |
+| `Tuple` | não | um tipo por casa, quantidade fixa |
+
+Em `Tuple<A, B, …>` a quantidade de argumentos **é** o tamanho. A
+conferência nomeia a casa (`place 0`), e o tamanho errado é relatado como
+forma errada. Escrever num índice é recusado (`TypeError`), a igualdade é
+estrutural e a tupla é hasheável — serve como chave de vault e item de
+`Set`. No JSON ela vira array, e volta como `Cluster`.
+
+### 3.4 Tipos nomeados
+
+`type` dá nome a um tipo; `opaque type` cria um tipo **nominal**, que só
+nasce pela validação. `type`, `opaque` e `where` são **contextuais**:
+`type := 3` e uma coluna chamada `where` continuam valendo.
+
+```alloy
+type Id := Integer                                   // alias
+type Par<T> := Cluster<T>                            // alias genérico
+type Json := String | Integer | Boolean | Void       // união
+type Auditavel := Serial & Ordenavel                 // interseção
+type Positivo := Integer where valor bigger 0        // refinamento
+opaque type Cpf := String where len(valor) is 11     // opaco
+```
+
+| Forma | O valor | `typeof` responde | Conferido |
+|---|---|---|---|
+| alias | o mesmo de baixo | o tipo de baixo | como o de baixo |
+| união | qualquer um dos membros | o tipo do valor | um dos membros serve |
+| interseção | o que é tudo aquilo | o tipo do valor | todas as partes |
+| refinamento | o mesmo de baixo | o tipo de baixo | base, e depois a regra |
+| opaco | um valor próprio (`.valor` desembrulha) | o nome do tipo | nominal: só `Nome(…)` cria |
+
+A regra de um refinamento vale em **toda fronteira** — declaração,
+parâmetro, retorno e campo —, e a base é conferida antes dela. A união
+e a interseção também podem ser escritas direto na anotação
+(`x: Integer | String`), sem nome; `|` e `&` não se misturam na mesma
+anotação.
+
+O `check` prova o que um literal permite provar, com código próprio:
+`tipo-refinado`, `tipo-uniao`, `tipo-intersecao`, `tipo-opaco`,
+`tipo-circular`. Um valor vindo de chamada, arquivo ou rede não é
+acusado.
+
+Um tipo atravessa o `adopt`: `relay Positivo, Cpf` o exporta, e o outro
+arquivo escreve `T.Positivo`.
+
+### 3.5 Conversão
 
 Formas disponíveis (`valor` e `x` são espaços reservados):
 
@@ -449,6 +631,15 @@ shadow nome := valor
 
 Cria uma variável **estritamente local**, mesmo que o nome exista fora.
 
+Sem `shadow`, `:=` dentro de uma ação **escreve o nome de fora** quando ele
+existe. É o que faz `cliques := cliques + 1` atualizar a global — e o que faz
+um acumulador escrito como local (`total := 0`) sobrescrever a global de
+mesmo nome. O `check` avisa esse segundo caso (`atribuicao-escreve-global`):
+uma ação que atribui a um nome do topo do arquivo **sem tê-lo lido antes**.
+Quem lê antes (`x := x + 1`, `x += 1`) está atualizando de propósito, e não é
+avisado. Um módulo adotado não enxerga as globais de quem o adotou, então a
+colisão só acontece dentro de um arquivo.
+
 ### 4.4 Estático
 
 ```ebnf
@@ -482,13 +673,24 @@ Compara por igualdade; não há fall-through.
 ### 5.3 Laços
 
 ```
-cycle <var> from <início> to <fim> [ step <passo> ] ":" bloco
-cycle <var> in <coleção> ":" bloco
-persist <condição> ":" bloco
-perform ":" bloco persist <condição>
+cycle <var> from <início> to <fim> [ step <passo> ] [ as <rótulo> ] ":" bloco
+cycle <var> in <coleção> [ as <rótulo> ] ":" bloco
+persist <condição> [ as <rótulo> ] ":" bloco
+perform [ as <rótulo> ] ":" bloco persist <condição>
 ```
 
 O `to` de `cycle from` é **inclusivo**. O `step` padrão é `1` e pode ser negativo.
+
+Com **dois nomes** sobre um `Vault`, o laço percorre os pares chave/valor;
+com um nome, as chaves:
+
+```alloy
+contagem := {"records": 3, "enums": 2}
+cycle nome, quantos in contagem:
+    out nome, quantos          // records 3, depois enums 2
+cycle nome in contagem:
+    out nome                   // só as chaves
+```
 
 ### 5.4 Interrupção
 
@@ -496,9 +698,23 @@ O `to` de `cycle from` é **inclusivo**. O `step` padrão é `1` e pode ser nega
 |---------|--------|
 | `halt` | sai do laço |
 | `skip` | vai para a próxima iteração |
+| `halt <rótulo>` | sai do laço nomeado com `as <rótulo>`, atravessando os de dentro |
+| `skip <rótulo>` | vai para a próxima iteração do laço nomeado |
 
 `halt` e `skip` atravessam blocos `monitor` sem serem capturados: são controle de
 fluxo, não erros.
+
+```alloy
+cycle linha in [[3, 8], [9, 4]] as linhas:
+    cycle v in linha:
+        given v bigger 8: halt linhas
+```
+
+Um salto **não atravessa a ação** em que foi escrito: um `halt` numa ação
+chamada de dentro de um laço é erro, e não quebra o laço de quem chamou. O
+`check` cobra as duas coisas antes de rodar — `halt-outside-loop` e
+`rotulo-desconhecido` (com "você quis dizer?") — e avisa
+(`rotulo-repetido`) quando dois laços aninhados usam o mesmo rótulo.
 
 ---
 
@@ -578,7 +794,11 @@ Uma ação expõe dois membros, e só esses dois:
 ```ebnf
 defer:
     bloco
+defer instrucao
 ```
+
+A forma de uma linha — `defer arquivo.fechar()` — é a de Go e Zig: o
+fechamento fica logo abaixo de quem abriu o recurso.
 
 Agenda o bloco para rodar na saída da ação, em ordem LIFO — inclusive quando a
 ação sai por erro, que é o ponto de um `defer`.
@@ -666,9 +886,34 @@ A pilha vira um `Cluster` no monte, e o teto passa a ser a memória.
 ### 7.1 Declaração
 
 ```
-blueprint Nome [ "(" params ")" ] [ extends Pai {"," Pai} ] [ with Trait {"," Trait} ] ":"
+[ abstract | final | sealed | meta ]… blueprint Nome [ "<" T [extends X] ">" ]
+    [ "(" param [":" Tipo] [":=" padrão] {"," …} ")" ]
+    [ extends Pai [ "<" Tipo {"," Tipo} ">" ] {"," Pai} ] [ with Trait|Contrato {"," …} ] [ using Metaclasse ] ":"
     corpo
 ```
+
+Os parâmetros do cabeçalho aceitam **tipo e padrão**, como os de uma ação,
+e o tipo é conferido no `spawn`:
+
+```alloy
+blueprint Caixa<T>(valor: T, rotulo := "caixa"):
+    action obter() -> T:
+        yield self.valor
+
+c := spawn Caixa(5)
+assert c.obter() is 5
+assert c.rotulo is "caixa"
+```
+
+| Antes de `blueprint` | Efeito |
+|---|---|
+| `abstract` | não se instancia; a filha completa os `abstract action` |
+| `final` | ninguém herda dele (`FinalBlueprintError`) |
+| `sealed` | só herda quem está no **mesmo arquivo** (`SealedBlueprintError`) |
+| `meta` | é uma metaclasse — ver §7.13 |
+
+`abstract final` é recusado na leitura (um pede filhas, o outro as proíbe), e
+`final sealed` também (o segundo não acrescenta nada).
 
 ### 7.2 Construção
 
@@ -719,6 +964,20 @@ campo que vence, e o método existe no arquivo sem nunca rodar.
 
 Sobrescrever na filha é outra coisa, e continua sendo o ponto da herança.
 
+### 7.2.2 Blueprints aninhados
+
+Um `blueprint`, `record`, `enum` ou `contract` declarado no corpo de outro
+vira membro **estático** dele:
+
+```alloy
+blueprint Loja:
+    blueprint Item(nome):
+        action rotulo():
+            yield "item " + self.nome
+
+assert (spawn Loja.Item("caneta")).rotulo() is "item caneta"
+```
+
 ### 7.3 self e root
 
 - `self` (ou `this`) é a instância atual.
@@ -727,13 +986,31 @@ Sobrescrever na filha é outra coisa, e continua sendo o ponto da herança.
 ### 7.4 Traits
 
 ```ebnf
-trait Nome:
+trait Nome [<T>] [extends Outro, …]:
+    type Associado := Tipo
+    steady CONSTANTE := valor
     action assinatura()
 ```
 
 Métodos do trait só são copiados para o blueprint se ele **não** definir o
-próprio. Não há verificação de que o contrato foi cumprido — use
-`has_method(x, "nome")` quando isso importar.
+próprio. Um método **sem corpo** é exigência: um blueprint concreto que não o
+implementa é recusado na declaração (`TraitContractError`) e pelo `check`.
+
+`trait B extends A` soma as exigências e as implementações padrão de `A`. A
+mensagem de quem não implementa nomeia **quem declarou** a exigência, e não
+quem a repassou.
+
+Um trait pode declarar **tipo associado** (`type Item := Any`) e
+**constante associada** (`steady LIMITE := 3`). Quem implementa preenche o
+tipo (`type Item := Integer`) e o recebe como membro (`Fila.Item`); a
+anotação `-> Item` é conferida como qualquer outra.
+
+Um parâmetro de tipo (`trait Comparavel<T>`) documenta a relação; ele não é
+cobrado sem `extends`.
+
+A diferença para `contract` (§7.9): o trait pode trazer implementação padrão;
+o contrato só declara, confere a aridade de quem implementa e pode estender
+outros contratos.
 
 ### 7.5 Métodos especiais
 
@@ -799,6 +1076,19 @@ os mais usados:
 | `__enter__` | 'with obj as x:' — o que 'x' recebe |
 | `__exit__` | o fim do bloco, mesmo com erro |
 
+Os de **conversão** e **ordem** valem também nas funções embutidas e na
+biblioteca, porque a instância responde aos protocolos do host: `int(obj)`,
+`round(obj)`, `abs(obj)`, `hash(obj)`, `sorted([objs])`, `min`/`max` e uma
+instância como **chave de vault** usam `__int__`, `__round__`, `__abs__`,
+`__hash__`, `__lt__` e `__eq__`. `__getattr__` responde por membro que não
+existe; `__getattribute__` e `__setattr__` interceptam toda leitura e escrita
+(dentro deles, `self.x` é o acesso cru); `__get__`/`__set__`/`__delete__`/
+`__set_name__` fazem de um campo um **descritor**; `__new__` pode devolver um
+objeto pronto; `__init_subclass__` roda quando alguém herda; `__del__` (ou
+`teardown`) roda quando o objeto é descartado; `__copy__`, `__deepcopy__` e
+`__clone__` respondem a `Objetos.clonar`/`clonar_fundo` e a `deep_copy`;
+`__exit__` aceita nenhum argumento ou três (tipo, erro, pilha).
+
 Ver também `slots` (§7.6) e a MRO por linearização C3 (§7.7).
 
 ### 7.6 `slots`
@@ -833,6 +1123,226 @@ ambígua e o C3 **recusa**, em vez de escolher em silêncio.
 `root` segue a MRO — vai ao **próximo** na lista a partir de onde a chamada
 está, e não ao "primeiro pai". É o que faz uma cadeia de `root` percorrer cada
 blueprint exatamente uma vez, mesmo em diamante.
+
+### 7.8 Modificadores de membro
+
+```
+membro   = { @Decorador } { modificador } ( action | get | set | campo | blueprint )
+modificador = private | protected | internal | static | abstract | final
+            | override | overload | exclusive | readonly | lazy
+```
+
+| Modificador | Vale em | Efeito |
+|---|---|---|
+| `private` | ação, campo, propriedade | só o blueprint que declarou |
+| `protected` | ação, campo, propriedade | o blueprint e os herdeiros |
+| `internal` | ação, campo, propriedade | o **arquivo** que declarou (`InternalAccessError`) |
+| `static` | ação, campo | do blueprint, não da instância |
+| `static steady` | campo | constante de classe: escrever é `ConstantReassignmentError` |
+| `abstract` | ação | sem corpo; obriga a filha |
+| `final` | ação | a filha não sobrescreve (`FinalOverrideError`) |
+| `override` | ação, propriedade | tem de substituir um membro herdado, de trait ou de contrato (`OverrideTargetError`) |
+| `overload` | ação | uma variante — §7.10 |
+| `exclusive` | ação | uma thread por vez **neste objeto**; a trava é reentrante |
+| `readonly` | campo | só a construção escreve (`ReadOnlyFieldError`) |
+| `lazy` | `get` | calculado na primeira leitura e guardado por objeto |
+
+A visibilidade vale para leitura, escrita **e chamada**: `obj.privado()` de
+fora é recusado como `obj.privado` sempre foi. Um `private x := 1` sem tipo
+é campo, como `x := 1`.
+
+"Construção" para `readonly` é o padrão do campo, o cabeçalho, o `setup` e o
+corpo solto do blueprint — e tudo o que eles chamam enquanto o objeto nasce.
+`p with {"id": 2}` cria **outro** objeto, e por isso pode mudar um `readonly`.
+
+```alloy
+blueprint Pedido(numero):
+    readonly criado := 2026
+    static steady LIMITE := 10
+    private itens := []
+    internal action bruto():
+        yield self.itens
+
+    exclusive action acrescentar(item):
+        self.itens.append(item)
+        yield len(self.itens)
+
+    lazy get resumo():
+        yield $"pedido {self.numero}"
+
+p := spawn Pedido(1)
+assert p.acrescentar("a") is 1
+assert p.resumo is "pedido 1"
+assert Pedido.LIMITE is 10
+```
+
+### 7.9 Contratos e design por contrato
+
+`contract` declara **só assinaturas**; um corpo é recusado na leitura — a
+implementação padrão é o papel do `trait`. Um contrato estende outros, é
+adotado com `with`, e vale como tipo de parâmetro (inclusive o que ele herda).
+
+```alloy
+contract Leitura<T>:
+    action buscar(id: Integer) -> T
+
+contract Repositorio<T> extends Leitura:
+    action salvar(item: T)
+    get total() -> Integer
+
+blueprint Memoria with Repositorio:
+    itens := {}
+    action buscar(id: Integer):
+        yield self.itens[id] ?? void
+    action salvar(item):
+        self.itens[item] := item
+    get total():
+        yield len(self.itens)
+
+action contar(r: Leitura) -> Integer:
+    yield 1
+
+assert contar(spawn Memoria()) is 1
+```
+
+Na declaração, um blueprint concreto precisa: ter cada método (ou
+`TraitContractError`), aceitar **todos** os argumentos que o contrato passa —
+parâmetros a mais precisam de padrão — (ou `SignatureMismatchError`), e ter
+cada propriedade exigida como `get` ou como campo.
+
+As três cláusulas de contrato:
+
+| Cláusula | Onde | Falha como | Quem errou |
+|---|---|---|---|
+| `expects cond [, msg]` | corpo de ação, onde estiver | `PreconditionError` | quem chamou |
+| `promises cond [, msg]` | topo do corpo de ação | `PostconditionError` | a ação |
+| `invariant cond [, msg]` | corpo de blueprint | `InvariantError` | a operação que acabou de rodar |
+
+`promises` roda na **saída**, com `outcome` ligado ao valor devolvido e
+`before(expr)` valendo o que `expr` valia na **entrada**. A invariante é
+conferida depois da construção e depois de cada método **público** chamado de
+fora do objeto — dentro de um método o objeto pode passar por estados
+intermediários. Todas as invariantes da linhagem valem.
+
+```alloy
+blueprint Conta:
+    saldo := 0
+    invariant self.saldo bigger_eq 0, "saldo negativo"
+
+    action depositar(v):
+        expects v bigger 0, "depósito precisa ser positivo"
+        promises self.saldo is before(self.saldo) + v
+        self.saldo += v
+        yield self.saldo
+
+c := spawn Conta()
+assert c.depositar(10) is 10
+```
+
+### 7.10 Sobrecarga
+
+Todas as variantes são marcadas `overload`, no blueprint ou no topo do
+arquivo. A chamada filtra pela aridade e pelos nomes, confere os tipos
+declarados, e vence a variante que declara **mais** tipos. Um empate é
+`AmbiguousOverloadError`; nenhuma serve, `OverloadResolutionError` com as
+assinaturas na nota. Duas variantes com a mesma assinatura são recusadas na
+declaração. Uma filha pode acrescentar variantes, ou substituir a de mesma
+assinatura.
+
+```alloy
+overload action area(r: Float):
+    yield 3.0 * r * r
+overload action area(largura: Float, altura: Float):
+    yield largura * altura
+
+assert area(2.0) is 12.0
+assert area(2.0, 3.0) is 6.0
+```
+
+### 7.11 `augment`
+
+Acrescenta ações, propriedades, operadores e estáticos a um blueprint que já
+existe — inclusive aos objetos já criados. Não substitui membro (`AugmentError`),
+não toca `final`, não atravessa o arquivo de um `sealed`, e não acrescenta
+campo de instância (os objetos que já existem não o teriam). Escrito no
+**mesmo arquivo**, o corpo enxerga os `private`; de outro arquivo, não.
+
+```alloy
+blueprint Ponto(x, y):
+    action soma():
+        yield self.x + self.y
+
+augment Ponto:
+    action dobro():
+        yield self.soma() * 2
+
+assert (spawn Ponto(1, 2)).dobro() is 6
+```
+
+### 7.12 Decoradores em membros
+
+`@Nome(args)` vale sobre ação, propriedade **e campo**. No campo ele é
+anotação — grava, não embrulha — e é lido por `Reflexo.anotacoes(Bp, "campo")`,
+por `Arcane.Injecao` (`@Injetar`) e por quem mais precisar.
+
+### 7.13 Metaclasses
+
+`meta blueprint` declara uma metaclasse, e `using` a aplica. Ela é herdada, e
+duas metaclasses só convivem na mesma linhagem se uma descende da outra
+(`MetaclassError`). Os ganchos são métodos com nome fixo — um `on_…`
+desconhecido é recusado, com sugestão:
+
+| Gancho | Quando | Devolver algo |
+|---|---|---|
+| `on_forge(molde)` | o blueprint acabou de ser montado | substitui o blueprint |
+| `on_extend(mae, filha)` | um governado ganhou filha | — |
+| `on_spawn(molde, args)` | antes de construir | entrega esse objeto no lugar |
+| `on_ready(obj)` | o objeto nasceu, invariantes conferidas | — |
+| `on_read(obj, nome, valor)` | toda leitura de membro | troca o valor lido |
+| `on_missing(obj, nome)` | leitura de membro inexistente | é o valor lido |
+| `on_write(obj, nome, valor)` | toda escrita de campo | troca o valor gravado |
+| `on_call(obj, nome, args)` | chamada de método vinda de fora | — |
+| `on_serialize(obj, vault)` | `Objetos.para_vault` | substitui o vault |
+| `on_deserialize(molde, vault)` | `Objetos.de_vault` | substitui o vault |
+
+A metaclasse tem **uma** instância, compartilhada por tudo que ela governa —
+é o `self` dos ganchos, e é onde ela guarda estado. `Reflexo.meta(Bp)` devolve
+a metaclasse, e `Reflexo.meta_instancia(Bp)` o objeto. Um gancho não dispara
+outro gancho.
+
+```alloy
+adopt Arcane.Reflexo as R
+
+meta blueprint Registro:
+    nomes := []
+    action on_forge(molde):
+        self.nomes.append(R.nome(molde))
+
+blueprint Modelo using Registro:
+    id := 0
+blueprint Usuario extends Modelo:
+    nome := ""
+
+assert R.meta_instancia(Usuario).nomes is ["Modelo", "Usuario"]
+```
+
+### 7.14 Ciclo de vida
+
+`spawn` (ou chamar o blueprint) é um caminho só: `on_spawn` → `__new__` →
+padrões dos campos → cabeçalho → `setup`/`initiate`/`__init__` → corpo solto →
+invariantes → `on_ready`. `teardown` (ou `__del__`) roda quando o último nome
+solta o objeto; um erro ali é impresso como aviso e nunca propaga. Só os
+blueprints que declaram finalizador pagam por ele.
+
+### 7.15 Reflexão, objetos, injeção, padrões e memória
+
+A biblioteca completa o que a sintaxe declara:
+`Arcane.Reflexo` (introspecção e invocação que **respeitam** a visibilidade,
+tipos criados em execução, diagrama em Mermaid), `Arcane.Objetos` (cópia,
+congelamento, igualdade estrutural, serialização que só reconstrói tipos
+autorizados), `Arcane.Injecao` (contêiner com único/transitório/por escopo),
+`Arcane.Padroes` e `Arcane.Memoria`. Ver
+[OOP avançado](https://alloy.estevamsouza.com.br/docs/oop/reflexao).
 
 ---
 
@@ -875,7 +1385,8 @@ O nome ligado pelo `handle` expõe:
 | Campo | Conteúdo |
 |-------|----------|
 | `.type` | nome do tipo, ex. `"RuntimeError"` |
-| `.message` | a mensagem |
+| `.message` | a mensagem original, estável — a que um programa compara |
+| `.mensagem` | a mesma mensagem no idioma em vigor (`AL_IDIOMA`) — a que se mostra a uma pessoa |
 | `.line`, `.column` | posição de origem |
 | `.pilha` (ou `.stack`) | os quadros de chamada, como dado |
 | `.nota`, `.dica`, `.codigo`, `.doc` | o que a mensagem trazia além do texto |
@@ -1004,6 +1515,54 @@ out dados
 
 Sem valor inicial, `distill` usa o primeiro elemento como acumulador.
 
+#### Os seis verbos de quadro
+
+Sobre um [`Quadro`](https://alloy.estevamsouza.com.br/docs/dados/quadro) —
+ou sobre um cluster de vaults, que é o que `IO.read_csv(c, yes)` e
+`Database.query` devolvem — o mesmo `>>` aceita mais seis operações:
+
+| Operação | Forma | Devolve |
+|----------|-------|---------|
+| `onde` | `onde <expressão>` | quadro |
+| `pegar` | `pegar col [, col…]` | quadro |
+| `sem` | `sem col [, col…]` | quadro |
+| `ordenar` | `ordenar col [desc]` | quadro |
+| `agrupar` | `agrupar col [, col…]` | **agrupamento** |
+| `resumir` | `resumir <vault>` | quadro |
+
+```alloy
+adopt Arcane.Quadro as Q
+vendas := Q.de_vaults([{"produto": "cafe", "valor": 120.0},
+                       {"produto": "cha", "valor": 60.0}])
+
+resumo := vendas
+    >> onde valor bigger 50
+    >> agrupar produto
+    >> resumir {"valor": "soma"}
+    >> ordenar valor desc
+```
+
+Três regras governam os seis:
+
+1. **As palavras são contextuais**, como as onze do Kiln: valem só logo
+   depois de um `>>`, e continuam livres como nome em todo o resto. Uma
+   coluna se escreve nua (`agrupar cidade`) ou entre aspas
+   (`agrupar "Valor Total"`), porque nem todo cabeçalho de CSV é um
+   identificador válido.
+
+2. **Dentro de um `onde`, um nome nu é uma COLUNA**, e ela vence um nome
+   de fora com o mesmo nome. O escopo externo continua alcançável para
+   tudo o que não for coluna — `onde valor bigger limite` funciona.
+
+3. **Comparar com `void` não faz a linha passar**, em vez de levantar. É
+   a lógica de três valores do SQL: o desconhecido não é nem maior nem
+   menor. Só essa falha é engolida — uma coluna que não existe, uma ação
+   que quebra ou uma divisão por zero continuam subindo.
+
+`agrupar` é o único que não devolve quadro: um agrupamento não tem forma
+retangular até alguém dizer "média de quê". Depois dele vem `resumir`, e
+qualquer outro verbo ali diz isso.
+
 #### Dentro de `lambda`, com parênteses
 
 O corpo do lambda liga **mais forte** que `>>`:
@@ -1079,6 +1638,8 @@ Um falso alarme é pior que um silêncio.
 | `thread: bloco` | roda o bloco em uma thread daemon |
 | `parallel: bloco` | roda cada **tarefa** numa thread e **espera todas**; um erro volta na linha do bloco |
 | `thread:` dentro de `parallel` | agrupa instruções numa tarefa só, que roda em ordem |
+| nome criado **numa** tarefa do `parallel` | vale depois do bloco: `parallel:` com `vendas := baixar("vendas")` deixa `vendas` pronto para a linha seguinte. Um nome criado por **duas** tarefas continua local a cada uma |
+| `parallel processos: bloco` | cada linha (`nome := acao(args)`, `acao(args)` ou `M.acao(args)`) roda num **processo** — usa os núcleos; os argumentos são avaliados antes, em ordem; `processos` é contextual |
 | `channel nome` | cria uma fila FIFO com trava |
 | `nome.send(v)` / `nome.receive()` | escreve / lê — devolve `void` **na hora** se vazio |
 | `nome.receive(ms)` | espera até `ms` milissegundos pelo próximo item; expirado, `void` |
@@ -1192,7 +1753,8 @@ assert v is {}
 devolver `void` calado esconderia a diferença entre "a chave valia `void`" e
 "a chave não estava lá". `remove` não devolve valor, e aí já não importa.
 
-O método `v.delete("a")` faz o mesmo que `remove(v, "a")`. `omit(v, "a")`
+Os métodos `v.remove("a")` e `v.pop("b")` são as mesmas operações, com o
+mesmo sentido. O método `v.delete("a")` faz o mesmo que `remove(v, "a")`. `omit(v, "a")`
 devolve uma **cópia** sem a chave, e não mexe no original.
 
 ### 11.5.5 Spread e rest
@@ -1284,6 +1846,7 @@ O enum expõe `names()`, `values()`, `members()`, `count()`, `has(n)`,
 | mapa | vault/record, **parcial** | `point {"k": v}` |
 | record posicional | tipo + campos na ordem | `point Ponto(x, y)` |
 | record nomeado | tipo + campos por nome | `point Ponto(y := 0)` |
+| record de outro módulo | o mesmo, pelo apelido | `point M.Ponto(x, y)` |
 | alternativa | qualquer uma | `point 1 or 2` |
 | apelido | liga o valor inteiro | `point [a, b] as tudo` |
 
@@ -1331,11 +1894,24 @@ seguinte.
 "adopt" <Caminho> ["as" <alias>]
 "adopt" <Caminho> "." "{" <nome> ["as" <apelido>] {"," …} "}"
 "adopt" "{" <nome> ["as" <apelido>] {"," …} "}" "from" <Caminho>
-"relay" <nome> {"," <nome>}
+"adopt" "*" "from" <Caminho>
+"adopt" "(" <expressão> ")"                       (expressão)
+"relay" <nome> ["as" <exportado>] {"," …}
+"relay" "from" <Caminho>
+"relay" "{" <nome> ["as" <exportado>] {"," …} "}" "from" <Caminho>
 ```
 
-Resolução, nesta ordem: cache → biblioteca padrão → arquivo `.al` **relativo ao
-arquivo que importa**.
+`<Caminho>` é um nome (`Arcane.Math`, `lib.util`), um relativo (`./util`,
+`../lib/x`), um a partir da **raiz do projeto** (`@/lib/util` — a pasta do
+`alloy.toml`), uma ponte (`Python.numpy`, `JS.lodash`) ou um arquivo de outra
+linguagem (`./soma.rs`, `./fib.go`, `./mat.c`, `./vet.cpp`, `./calc.mjs`,
+`./tipos.ts` — ver `/docs/tecnicas/interoperabilidade`).
+
+Resolução, nesta ordem: ponte → cache → biblioteca padrão → arquivo **relativo ao
+arquivo que importa** → a raiz do projeto → o diretório atual → `alloy_modules/`.
+O cache é pelo **caminho real** do arquivo: `./config` pedido de duas pastas são
+dois módulos. `adopt(expr)` usa a mesma resolução, em execução, e devolve o mesmo
+objeto que o `adopt` estático.
 
 `relay` controla o que sai: sem nenhum, o módulo exporta tudo do nível superior;
 com pelo menos um, só os nomes listados. Importes circulares são detectados e
@@ -1349,8 +1925,9 @@ disparam `ImportError_`.
 programa       = { instrução } ;
 
 instrução      = decl_var | decl_destr | decl_steady | decl_shadow | decl_static
-               | decl_ação | decl_blueprint | decl_trait
-               | decl_record | decl_enum
+               | decl_ação | decl_blueprint | decl_trait | decl_contract
+               | decl_augment | decl_record | decl_enum | decl_tipo
+               | expects | promises
                | adopt | relay
                | condicional | seleção_match | laço
                | bloco_erro | concorrência
@@ -1365,34 +1942,66 @@ alvos_pos      = alvo_destr { "," alvo_destr } ;
 alvos_nom      = alvo_destr { "," alvo_destr } ;
 alvo_destr     = [ "..." ] identificador ;
 
-decl_record    = "record" identificador ":" NEWLINE INDENT
+decl_record    = "record" identificador [ genéricos ] ":" NEWLINE INDENT
                  { campo_record | decl_ação } DEDENT ;
 campo_record   = identificador ":" tipo [ ":=" expressão ] NEWLINE ;
-decl_enum      = "enum" identificador ":" NEWLINE INDENT
+decl_enum      = "enum" identificador [ genéricos ] ":" NEWLINE INDENT
                  { membro_enum | decl_ação } DEDENT ;
 membro_enum    = identificador [ ":=" expressão ] NEWLINE ;
 decl_steady    = "steady" identificador ":=" expressão ;
 decl_shadow    = "shadow" identificador ":=" expressão ;
-decl_static    = "static" identificador ":=" expressão ;
+decl_static    = "static" [ "steady" ] identificador [ ":" tipo ] ":=" expressão ;
 
 decl_ação      = { "mark" "@" identificador [ "(" args ")" ] }
-                 [ "async" | "stream" ] "action" identificador
+                 [ "overload" ] [ "async" | "stream" ] "action" identificador
                  [ genéricos ] "(" [ params ] ")" [ "->" tipo ] ":" bloco ;
+decl_tipo      = [ "opaque" ] "type" Identificador [ genéricos ] ":=" tipo_comp
+                 [ "where" expressão ] NEWLINE ;
+tipo_comp      = tipo { "|" tipo } | tipo { "&" tipo } ;
+tupla          = "(" [ expressão { "," expressão } [ "," ] ] ")" ;
 genéricos      = "<" genérico { "," genérico } ">" ;
-genérico       = Identificador [ "extends" tipo ] ;
+genérico       = Identificador [ "extends" tipo ] | NÚMERO ;
 params         = param { "," param } ;
 param          = identificador [ ":" tipo ] [ ":=" expressão ] ;
 
-decl_blueprint = "blueprint" identificador [ genéricos ] [ "(" nomes ")" ]
-                 [ "extends" nomes ] [ "with" nomes ] ":" bloco ;
-decl_trait     = "trait" identificador ":" bloco ;
+decl_blueprint = { "abstract" | "final" | "sealed" | "meta" }
+                 "blueprint" identificador [ genéricos ] [ "(" [ params ] ")" ]
+                 [ "extends" nomes ] [ "with" nomes ] [ "using" nome ]
+                 ":" NEWLINE INDENT { membro } DEDENT ;
+membro         = { decorador } { modificador }
+                 ( decl_ação | propriedade | campo | decl_blueprint | decl_static )
+               | "operator" operador "(" identificador ")" ":" bloco
+               | "slots" nomes
+               | "invariant" expressão [ "," expressão ]
+               | instrução ;
+modificador    = "private" | "protected" | "internal" | "static" | "abstract"
+               | "final" | "override" | "overload" | "exclusive"
+               | "readonly" | "lazy" ;
+propriedade    = ( "get" | "set" ) identificador "(" [ identificador ] ")"
+                 [ "->" tipo ] ":" bloco ;
+campo          = identificador ( ":" tipo [ ":=" expressão ] | ":=" expressão ) ;
+decl_trait     = "trait" identificador [ genéricos ] [ "extends" nomes ]
+                 ":" bloco ;
+decl_contract  = "contract" identificador [ genéricos ] [ "extends" nomes ] ":"
+                 NEWLINE INDENT { assinatura } DEDENT ;
+assinatura     = [ "async" | "stream" ] "action" identificador [ genéricos ]
+                 "(" [ params ] ")" [ "->" tipo ] NEWLINE
+               | "get" identificador "(" ")" [ "->" tipo ] NEWLINE ;
+decl_augment   = "augment" nome ":" NEWLINE INDENT { membro } DEDENT ;
+expects        = "expects" expressão [ "," expressão ] ;
+promises       = "promises" expressão [ "," expressão ] ;   (* no topo da ação *)
+before         = "before" "(" expressão ")" ;                (* dentro de promises *)
 
 adopt          = "adopt" caminho [ "as" identificador ]
                | "adopt" caminho "." seleção
-               | "adopt" seleção "from" caminho ;
+               | "adopt" seleção "from" caminho
+               | "adopt" "*" "from" caminho ;
+adopt_dinamico = "adopt" "(" expressão ")" ;               (* expressão *)
 seleção        = "{" sel_item { "," sel_item } "}" ;
 sel_item       = identificador [ "as" identificador ] ;
-relay          = "relay" nomes ;
+relay          = "relay" nomes
+               | "relay" "from" caminho
+               | "relay" seleção "from" caminho ;
 emit           = "emit" expressão { "," expressão } ;
 
 condicional    = "given" expressão ":" bloco
@@ -1409,6 +2018,7 @@ padrão_base    = literal
                | identificador                          (* minúscula: captura *)
                | Identificador                          (* Maiúscula: tipo *)
                | Identificador "(" [ sub_padrões ] ")"  (* record por posição/nome *)
+               | Identificador "." nome "(" [ sub_padrões ] ")"  (* record de outro módulo *)
                | Identificador { "." nome }             (* valor nomeado *)
                | "[" [ padrão_seq ] "]"
                | "{" [ padrão_mapa ] "}" ;
@@ -1437,7 +2047,7 @@ bloco_erro     = "monitor" ":" bloco
                | "defer" ":" bloco ;
 
 concorrência   = "thread" ":" bloco
-               | "parallel" ":" bloco
+               | "parallel" [ "processos" | "processes" ] ":" bloco
                | "channel" identificador
                | "observe" identificador "in" expressão ":" bloco
                | "pulse" expressão [ "," expressão ] ;
@@ -1465,6 +2075,7 @@ posfixo        = primário { "." nome | "?." nome
 índice         = expressão | [expressão] ":" [expressão] [ ":" [expressão] ] ;
 
 primário       = literal | interpolada | identificador | "(" expressão ")"
+               | tupla
                | lista | dicionário | lambda
                | compreensão_lista | compreensão_vault
                | "self" | "root"
@@ -1503,11 +2114,17 @@ bloco          = NEWLINE INDENT { instrução } DEDENT ;
 
 ## 13. Funções embutidas
 
-Disponíveis sem `adopt`. São 225 nomes, agrupados por tema:
+Disponíveis sem `adopt`. São 228 nomes, agrupados por tema:
 
-**Tipos e conversão** — `len` `type` `str` `int` `float` `bool` `cluster` `vault`
-`linhagem` `e_um`
+**Tipos e conversão** — `len` `type` `str` `repr` `int` `float` `bool` `cluster`
+`vault` `linhagem` `e_um`
 `range` `cast`
+
+`str` é o texto para quem **lê**; `repr` é o texto para quem **depura** —
+o que se cola de volta no código. `str("oi  ")` é `oi  `, e
+`repr("oi  ")` é `"oi  "`: num log, a segunda forma mostra o espaço que
+sobrou no fim. Num objeto, `repr` pede o mágico de depuração e recua para o de
+leitura quando não há — ver §7.
 
 **Texto** — `join` `split` `strip` `lstrip` `rstrip` `upper` `lower` `title`
 `capitalize` `swapcase` `center` `ljust` `rjust` `zfill` `replace` `startswith`
@@ -1539,7 +2156,7 @@ Disponíveis sem `adopt`. São 225 nomes, agrupados por tema:
 `none_of` `find_first` `find_last` `flat_map` `scan` `zip_with` `chain`
 `product` `permutations` `combinations` `repeat_val` `accumulate`
 
-**Sistema** — `time` `sleep` `timestamp` `exists` `freeze` `thaw` `hash` `id`
+**Sistema** — `input` `set` `time` `sleep` `timestamp` `exists` `freeze` `thaw` `hash` `id`
 `uuid` `to_json` `from_json` `hash_md5` `hash_sha256` `base64_encode`
 `base64_decode` `env_var`
 
