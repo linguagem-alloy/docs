@@ -492,9 +492,9 @@ out s[0:4]              // Data
 out s.upper()           // ALLOY
 out s.lower()  s.title()  s.capitalize()
 out s.trim()  s.strip()
-out s.contains("Forge")  s.startswith("Data")  s.endswith("ge")
-out s.find("Forge")     # 4   (-1 se não achar)
-out s.replace("Data", "Info")
+out s.contains("loy")  s.startswith("Al")  s.endswith("oy")
+out s.find("loy")       # 2   (-1 se não achar)
+out s.replace("Al", "Dep")
 out s.split("a")        // divide
 out s.reverse()  s.repeat(2)
 out s.pad_start(12, ".")  s.pad_end(12, ".")
@@ -1559,7 +1559,7 @@ bloqueado: estoque insuficiente para Monitor
   interpretador com lexer, parser e avaliador. Cada um verifica o próprio
   resultado com `assert`, e os 60 do 4.0 têm um `.md` explicativo ao lado.
   Rode todos com `python3 exercicios/run_all.py`.
-- **[`examples/`](../examples)** — 43 programas maiores: banco, loja, jogos,
+- **[`exercicios/62-programas-completos/`](../exercicios/62-programas-completos)** — 50 programas maiores: banco, loja, jogos,
   calculadora científica.
 - **[`REFERENCIA.md`](REFERENCIA.md)** — a gramática e todas as palavras-chave.
 - **[`BIBLIOTECA_PADRAO.md`](BIBLIOTECA_PADRAO.md)** — os módulos `Arcane.*`.
